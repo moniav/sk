@@ -1,6 +1,6 @@
 # Implementation Plan: Growth OS, first version
 
-> **Status 2026-12-06:** proposal. Nothing built. Three decisions gate the work (see [Gates](#decisions-that-gate-the-work)).
+> **Status 2026-12-06:** superseded in part. Growth OS was built as its own repository, github.com/moniav/growth-os (version 0.1.0), not as `pkg-growth/` inside SK, so each plugin can grow separately. The records, pipeline and rules below match what was built; the repository layout and file paths do not. The BursaIQ and SeasonalEdge pilots (G-16, G-17) remain open.
 > **Implements:** the team specification "Marketing and Sales System" (https://claude.ai/artifact/56s6CphHURFXNfWVNuF79D), as amended on 2026-12-06.
 > **Shape:** one new plugin next to SK, 18 backlog items, built as one vertical workflow on BursaIQ and then repeated on SeasonalEdge. Target: a working first version two weeks after kickoff.
 
