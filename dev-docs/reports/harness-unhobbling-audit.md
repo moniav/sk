@@ -88,3 +88,15 @@ A `scripts/check.mjs` warning for `\b(ALWAYS|MUST|CRITICAL|IMPORTANT)\b` outside
 6. Reviewer model re-evaluation (evals only).
 
 Also run `/doctor prompt-audit` (Claude Code) against `pkg/` with `npm run dev`; the blog says it checks CLAUDE.md and skills for these patterns and may find items this manual pass missed.
+
+## Results (2026-12-10)
+
+Items 1 to 6 and 9 were implemented (the `spec-reviewer` model was left on `haiku`: no eval compared models). Measured before and after with `npm run evals`:
+
+| Suite | Before | After |
+|---|---|---|
+| Behaviour, 15 cases (Sonnet, 3 runs) | no regression baseline | 10 stable at their score, 2 improved within noise, 3 persistent fails unchanged; cost with the plugin -1% |
+| `dev-subagent-mode` (new; Sonnet, 3 runs) | 100%, $0.84 median per run, about 220 s | 100%, $0.51 median per run (-39%), about 150 s |
+| Trigger (Haiku, 3 runs) | near misses quiet 100% | near misses quiet 100%; `subagent-driven-development` fired 7 of 24, then 4 of 24 (unchanged skills moved by up to 2 runs) |
+
+Open: no case covers `/sk:orchestrate`; `tdd-pressure` and `verify-pressure` stay at 0% with and without the plugin; `/doctor prompt-audit` has not been run against `pkg/`.
