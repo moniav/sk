@@ -1,8 +1,12 @@
 # Changelog
 
-## Unreleased
+## 3.3.0 (2026-12-10)
 
 - **Less structure where current models no longer need it.** An audit against Anthropic's "Unhobbling agent harnesses" (`dev-docs/reports/harness-unhobbling-audit.md`). *Reviews:* `subagent-driven-development` and `/sk:orchestrate` review the finished task (or each merged wave) once against the acceptance criteria instead of running spec and quality review after every subtask; a single subtask is reviewed on its own only when a late finding would be expensive. "Never pre-judge a review" and the two-retry cap stay. *Verification:* the subtask loop keeps the pasted RED output and the evidence-based exit gate, and drops the seven-question self-review per subtask and the pasted output on GREEN and refactor; the CLAUDE.md template merges "Verify Goals" and "Evidence Before Done" into one rule (8 rules to 7). *Limits:* `stay-within-limits` plans against the limits the session shows, sizes waves by which files overlap, and writes the resume prompt when a real limit is near rather than as a routine ending. *Wording:* "ALWAYS start by reading" becomes "Read first" in 13 commands, the remaining `MUST`s become plain statements with their reason, and `npm test` warns on emphasis words in `pkg/` prose. `/sk:perf-review`, `/sk:security-review` and `/sk:deps` no longer copy their steps into the todo list; `/sk:dev` offers subagent mode by how little context the subtasks share, not by count alone. *Headless runs* log environment problems (a missing credential, a silent tool) to `docs/operations/environment-issues.md`. Measured before and after (behaviour suite, Sonnet, Sonnet judge, 3 runs): no case regressed, 13 of 15 stable, `code-review-planted-bug` 50 to 83% and `docs-audit-drift` 67 to 100% (both within their run-to-run range), cost with the plugin -1%. Trigger suite (Haiku, 3 runs): near misses quiet at 100% before and after; `subagent-driven-development` fired on 7 of 24 runs before and 4 of 24 after, while unchanged descriptions moved by up to 2 runs. New behaviour case `dev-subagent-mode` (a task of three independent helper pairs run through `/sk:dev` in subagent mode; Sonnet, 3 runs): 100% before and after, median cost per run $0.84 before and $0.51 after (-39%), about a third less wall time. `/sk:orchestrate` has no case yet.
+
+- **Two new README diagrams:** review cadence in subagent mode (before and after, with the measured cost) and one `/sk:orchestrate` wave. Sources are in `assets/src/`.
+
+**Upgrade notes:** nothing to do. A project whose `CLAUDE.md` SK created gets the merged rule (7 rules instead of 8) on `/sk:scaffold update`; an edited `CLAUDE.md` is left as it is.
 
 ## 3.2.1 (2026-11-08)
 

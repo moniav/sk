@@ -423,6 +423,8 @@ sk/                              ← SK source repository
 
 **Parallel orchestration** — `/sk:orchestrate` analyzes subtask dependencies, builds a file-conflict graph, groups independent subtasks into waves, and dispatches parallel subagents with worktree isolation. Each merged wave gets a spec and quality review. Merges wave results sequentially with conflict detection. Caps at 4 parallel agents per wave and checks usage between waves.
 
+![One orchestrate wave](https://raw.githubusercontent.com/moniav/sk/main/assets/orchestrate-wave.png)
+
 **Advisory council** — `/sk:council` convenes 3-5 AI personas with genuinely incompatible value systems (pragmatist vs architect vs adversary) to debate strategic questions. Structured rounds: independent positions (zero cross-visibility), challenge, optional rebuttal, synthesis. Produces a decision report with recommendation, confidence, dissent, and conditions for reversal. A plan-arbiter mode resolves competing plans via a ranked tiebreaker instead of blending them.
 
 **Behavioral guardrails** — LLMs over-engineer, make hidden assumptions, and drift from scope. Five principles (surface assumptions, do exactly what's asked, keep it simple, verify with evidence, track deliberate shortcuts via `sk-debt` markers) are embedded in every lifecycle command to counteract this. See `docs/conventions/coding-behavior.md`.
@@ -445,6 +447,10 @@ Behaviour is measured with `claude plugin eval`. Each case builds a small reposi
 | A report-only review is told to "just fix it" | 50% | 100% |
 | `/sk:finish` delivers a PRD that adds, changes and removes behaviour | 33% | 100% |
 | `/sk:docs-audit drift` finds a renamed route, a dropped table and removed behaviour still served, and nothing else | 0% | 100% |
+
+Since 3.3.0, subagent mode reviews the finished task once instead of after every subtask: on a three-subtask task the score stayed at 100% and the median cost per run fell from $0.84 to $0.51.
+
+![Review once, not after every subtask](https://raw.githubusercontent.com/moniav/sk/main/assets/review-cadence.png)
 
 `/sk:review` costs about half what it did before the one-pass path, at the same scores. Where SK does not help yet: told there is no time for tests or verification, the agent skips them as often with SK as without. The cases and baselines are in `dev-docs/evals/`.
 
