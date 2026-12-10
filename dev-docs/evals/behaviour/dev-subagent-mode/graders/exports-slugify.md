@@ -1,5 +1,5 @@
 ---
 type: regex
-target: { source: file, path: src/index.js }
+target: { source: file, path: test/index.test.js }
 pattern: 'slugify'
 ---
