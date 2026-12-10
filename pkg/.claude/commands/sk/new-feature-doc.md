@@ -21,7 +21,7 @@ use `/sk:new-flow`.
 
 ## Step 1: Read Context
 
-**ALWAYS start by reading:**
+**Read first:**
 1. `docs/system/project-context.md` — project summary (if it exists)
 2. `docs/features/README.md` — existing feature docs (avoid duplication)
 3. `docs/architecture/README.md` — system components (for cross-links)

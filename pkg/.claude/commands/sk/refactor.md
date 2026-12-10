@@ -139,7 +139,7 @@ Per type, also check:
 ## Step 7: Verify
 
 Read `${CLAUDE_PLUGIN_ROOT}/.claude/skills/verification-before-completion/SKILL.md` before claiming verification.
-You MUST paste the actual test suite output and compare to the baseline from Step 4.
+Paste the actual test suite output and compare it to the baseline from Step 4: a claim is not evidence.
 
 ### 7a: Run Full Test Suite
 

@@ -17,7 +17,7 @@ If they already answer a question this command would ask, use them and skip that
 
 ## Step 1: Read Context
 
-**ALWAYS start by reading:**
+**Read first:**
 1. `docs/system/project-context.md` — Dense project summary + **product type** (drives category-specific anti-patterns)
 2. `docs/system/tech-stack.md` — UI framework, component library, styling approach
 3. `docs/conventions/code-style.md` — Component patterns, naming conventions

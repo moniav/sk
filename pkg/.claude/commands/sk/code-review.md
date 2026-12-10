@@ -21,7 +21,7 @@ If they already answer a question this command would ask, use them and skip that
 
 ## Step 1: Read Context
 
-**ALWAYS start by reading:**
+**Read first:**
 1. `docs/system/project-context.md` — Dense project summary (if it exists)
 2. `docs/conventions/code-style.md` — Naming, patterns, anti-patterns
 3. `docs/conventions/file-structure.md` — Where files go, co-location rules

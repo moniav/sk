@@ -24,7 +24,7 @@ Apply the three-gate test in `${CLAUDE_PLUGIN_ROOT}/.claude/skills/architecture-
 
 ## Step 1: Read Context
 
-**ALWAYS start by reading:**
+**Read first:**
 1. `docs/system/project-context.md` — Dense project summary (if it exists)
 2. `docs/decisions/README.md` — Existing decisions (check for conflicts/supersedes)
 3. `docs/templates/adr-decision.md` — ADR template

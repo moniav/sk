@@ -34,7 +34,7 @@ the seats) on first use — grow-on-demand, like every other home.
    constitutional for greenfield, excavational for brownfield). Otherwise open with
    a ≤10-line briefing: what changed since last meeting, open threads, and what the
    executive wants on the agenda.
-3. Check `asks.md` — any pending ask addressed to this role MUST be answered this
+3. Check `asks.md` — any pending ask addressed to this role is answered this
    meeting (accept / counter / decline-with-reason). No silent drops.
 
 ## Conversation Modes

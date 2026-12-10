@@ -15,7 +15,7 @@ Write the text to the rules in `${CLAUDE_PLUGIN_ROOT}/.claude/skills/technical-w
 
 ## Step 1: Read Context
 
-**ALWAYS start by reading:**
+**Read first:**
 1. `docs/system/project-context.md` — Dense project summary (if it exists)
 2. `docs/conventions/git-workflow.md` — Commit message format
 

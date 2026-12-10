@@ -21,7 +21,7 @@ Copy the steps below into your todo list before starting. A step you decide not 
 
 - **Round 0 is independent:** zero cross-visibility, no persona sees another's position.
 - **Seats run on different models.** Agreement between seats on different models is stronger evidence than agreement between seats on one model, so each seat is dispatched with the model in the table in Step 3.
-- **Mandatory disagreement:** every persona MUST disagree with at least one other position.
+- **Mandatory disagreement:** every persona disagrees with at least one other position; a council that agrees adds nothing.
 - **Record all dissent,** even if outvoted.
 - **Evidence, not principles:** personas must reference specific evidence (codebase, research, data).
 - **Maximum 3 rounds** (Round 0, 1, 2). If there is no convergence after 3, report the split decision as-is.
@@ -166,7 +166,7 @@ INSTRUCTIONS:
    - If HOLD: state what would need to be true to change your mind
 
 RULES:
-- You MUST disagree with at least one other position.
+- Disagree with at least one other position; a council that agrees adds nothing.
   "I agree with everyone" is not acceptable.
 - Attack arguments, not personas.
 - Be specific: reference actual trade-offs, not abstract principles.

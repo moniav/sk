@@ -23,7 +23,7 @@ Create an SOP when:
 
 ## Step 1: Read Context
 
-**ALWAYS start by reading:**
+**Read first:**
 1. `docs/system/project-context.md` — Dense project summary (if it exists)
 2. `docs/sop/README.md` — Existing SOPs (avoid duplicates)
 3. `docs/templates/sop-procedure.md` — SOP template

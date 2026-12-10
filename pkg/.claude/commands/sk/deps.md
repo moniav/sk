@@ -12,8 +12,6 @@ Audit project dependencies for security vulnerabilities, outdated packages, unus
 **Arguments:** `$ARGUMENTS`
 If they already answer a question this command would ask, use them and skip that question. If empty, use the defaults below and ask only for what cannot be inferred.
 
-Copy the steps below into your todo list before starting. A step you decide not to do stays on the list as "skip: <reason>".
-
 ## Rules
 
 - **Evidence.** Every finding cites `file:line` (the manifest or lock file line that declares the package, or the source line that uses it) and says how far it was proven: stated, pointed at the line, traced the path, ran it.

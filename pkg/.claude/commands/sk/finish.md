@@ -18,7 +18,7 @@ Copy the steps below into your todo list before starting. A step you decide not 
 
 ## Step 1: Read Context
 
-**ALWAYS start by reading:**
+**Read first:**
 1. `${CLAUDE_PLUGIN_ROOT}/.claude/skills/verification-before-completion/SKILL.md` — Evidence requirements
 2. `docs/system/project-context.md` — Dense project summary (if it exists)
 3. `docs/conventions/git-workflow.md` — Commit and PR conventions

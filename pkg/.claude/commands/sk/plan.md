@@ -18,7 +18,7 @@ Copy the steps below into your todo list before starting. A step you decide not 
 
 ## Step 1: Read Context
 
-**ALWAYS start by reading:**
+**Read first:**
 1. `docs/system/project-context.md` — Dense project summary (if it exists)
 2. `docs/conventions/code-style.md` — To reference in subtasks
 3. `docs/conventions/file-structure.md` — To identify correct file locations

@@ -28,7 +28,7 @@ Read conventions and skills when you start executing subtasks (Step 4), not now.
 
 ## Step 1.5: Choose Execution Mode (Optional)
 
-If the task has 5+ subtasks, ask (use AskUserQuestion): **"This task has N subtasks. Use subagent mode? Each subtask gets a fresh agent with clean context. (Recommended for large tasks.)"**
+Subagent mode pays off when the task is long and its subtasks share little context; when subtasks build on each other's details, one session that holds them all does better. If the task fits (as a guide, 5+ loosely coupled subtasks), ask (use AskUserQuestion): **"This task has N subtasks. Use subagent mode? Each subtask gets a fresh agent with clean context."**
 
 If yes: read `${CLAUDE_PLUGIN_ROOT}/.claude/skills/subagent-driven-development/SKILL.md` and follow SDD pattern for subtask execution.
 If no: continue with direct execution (standard mode).
@@ -67,7 +67,7 @@ Update `docs/tasks/.current`: set `phase: dev`, update subtask count (create it 
 
 Follow `${CLAUDE_PLUGIN_ROOT}/.claude/skills/subtask-execution/SKILL.md` — the canonical loop: load
 conventions first, TDD ordering (`[TEST]` before `[DEV]`), per-type checklists,
-self-review, and escalation after 3 failed attempts.
+and escalation after 3 failed attempts.
 
 Update `docs/tasks/.current` subtask progress after each subtask.
 

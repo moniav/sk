@@ -1,6 +1,6 @@
 ---
 name: subtask-execution
-description: Canonical DEV-phase subtask loop — TDD ordering, per-type checklists, self-review, compliance pass, exit-gate evidence. Loaded by /sk:dev and /sk:implement; not invoked directly.
+description: Canonical DEV-phase subtask loop — TDD ordering, per-type checklists, compliance pass, exit-gate evidence. Loaded by /sk:dev and /sk:implement; not invoked directly.
 disable-model-invocation: true
 user-invocable: false
 ---
@@ -29,8 +29,10 @@ Process subtasks **top-to-bottom, one at a time**. For each feature unit, execut
 `[TEST]` subtask BEFORE its paired `[DEV]` subtask:
 
 1. `[TEST]` Write failing test → run → confirm RED (paste output)
-2. `[DEV]` Implement to pass → run → confirm GREEN (paste output)
-3. Refactor → run → confirm still GREEN (paste output)
+2. `[DEV]` Implement to pass → run → confirm GREEN
+3. Refactor → run → confirm still GREEN
+
+The RED output is pasted because a test that never failed proves nothing. GREEN is shown once, with the full suite, at the exit gate.
 
 If a subtask fails 3+ times, follow the `escalation-rules` skill: STOP, evaluate options, ask the user.
 
@@ -45,15 +47,7 @@ Filter at the source: ask the test runner for failures only, pipe long output th
 1. **Read the subtask** — understand exactly what to implement
 2. **Check conventions** — reference `docs/conventions/code-style.md` for patterns
 3. **Implement** — exactly what the subtask describes, no more, no less; simplest approach that satisfies the requirement
-4. **Self-review** before checking the box:
-   - Follows naming conventions?
-   - File in correct location per `docs/conventions/file-structure.md`?
-   - Error handling in place?
-   - No hardcoded values, magic numbers, or leftover TODOs?
-   - No unused imports?
-   - No drive-by changes outside this subtask's scope?
-   - Is this the simplest solution, or did you over-engineer it?
-5. **Check the box** — mark subtask complete in the task file
+4. **Check the box** — mark subtask complete in the task file
 
 ### For each `[TEST]` subtask:
 
@@ -76,8 +70,7 @@ Filter at the source: ask the test runner for failures only, pipe long output th
 ### Code Conventions (docs/conventions/code-style.md)
 - [ ] Naming, import order, and structure follow `code-style.md`
       (if it is empty, they match the surrounding code)
-- [ ] Comments explain WHY, not WHAT
-- [ ] No magic numbers: constants extracted and named
+- [ ] Comment density, naming and idiom match the surrounding code
 
 ### File Structure (docs/conventions/file-structure.md)
 - [ ] New files placed in correct directories
@@ -96,7 +89,7 @@ Filter at the source: ask the test runner for failures only, pipe long output th
 ## DEV Exit Gate (evidence required)
 
 Read `../verification-before-completion/SKILL.md` before claiming done.
-You MUST run the actual test suite and paste the output. "Tests pass" is not evidence.
+Run the actual test suite and paste the output: "tests pass" is a claim, not evidence.
 
 All conditions must be true:
 
@@ -106,5 +99,6 @@ All conditions must be true:
 - [ ] All `[DOCS]` subtasks checked off
 - [ ] Convention Compliance Pass above completed: every box checked, or the `file:line` fixed to make it true
 - [ ] All existing tests still pass (no regressions)
+- [ ] No change outside the subtasks' scope, and each change is the simplest that meets its subtask
 - [ ] Documentation updated in same commit as code
 ```

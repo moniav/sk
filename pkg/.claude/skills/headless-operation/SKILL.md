@@ -50,11 +50,16 @@ if a policy row is (mis)edited to allow them.
   result, who. If the log does not exist, use the task's Progress Log.
 - Before the run ends, audit the trail as that file describes, and end the report with
   its **Attention** list.
-- Follow `stay-within-limits` — bounded work per run; leave a resume note rather
-  than exhausting the budget mid-task.
+- Follow `stay-within-limits` — plan against the limits the run shows; leave a resume
+  note when one is near rather than exhausting the budget mid-task.
 
 ## 6. On Failure
 
 Follow `error-recovery` (diagnose before retrying). If unrecoverable, write a short
 failure report (what ran, what broke, exact error) to `docs/operations/` and exit
 cleanly — a silent dead routine is worse than a failed one.
+
+A problem with the environment rather than the task (a missing credential, a tool that
+returns nothing, a promised file that is absent) also gets one dated line in
+`docs/operations/environment-issues.md` (create it if missing), so such problems
+accumulate across runs where the user and the next run both see them.
