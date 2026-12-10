@@ -1,13 +1,13 @@
 ---
 name: subagent-driven-development
-description: Implements a task with one fresh subagent per subtask, each followed by spec and quality review. Use when a task has five or more subtasks, when context should stay clean, or when the user asks for subagent mode.
+description: Implements a task with one fresh subagent per subtask, then one spec and quality review of the finished work. Use when a task has five or more subtasks, when context should stay clean, or when the user asks for subagent mode.
 ---
 
 # Subagent-Driven Development
 
-> Dispatch a fresh subagent per subtask with two-stage review.
+> Dispatch a fresh subagent per subtask, then review the finished work once.
 
-This skill is opt-in. At the start of `/sk:dev`, if the task has 5+ subtasks, offer subagent mode. Each subtask gets a fresh agent with clean context, preventing drift in long sessions.
+This skill is opt-in. `/sk:dev` offers it for a long task whose subtasks share little context. Each subtask gets a fresh agent with clean context, preventing drift in long sessions.
 
 ## Dispatch Pattern
 
@@ -32,20 +32,26 @@ Use the Agent tool to dispatch the `implementer` agent. The implementer reports:
 - **NEEDS_CONTEXT** — Missing info, orchestrator provides and re-dispatches
 - **BLOCKED** — Requires human decision
 
-### 3. Two-Stage Review
+### 3. Check Off and Continue
 
-**Stage 1 — Spec Compliance:** Dispatch the `spec-reviewer` agent. Does code match what the subtask asked for? → PASS, FAIL, or CANNOT_VERIFY (the requirement depends on code the diff does not show).
+On DONE or DONE_WITH_CONCERNS, check off the subtask and go to the next. After a re-dispatch or a concern, append one line to the task's Dev Notes: what was learned, so the next implementer gets it. A report with no status line → re-dispatch once asking for it; never infer the status from the prose.
+
+Review a single subtask on its own, with the stages below, only when a late finding would be expensive: a migration, auth, or a change that later subtasks build on. Say which subtask and why.
+
+### 4. Review the Finished Work Once
+
+When every subtask is done, review the task's whole diff against its acceptance criteria. One review at the end sees how the pieces fit, which a review per subtask cannot, and costs a fraction of it.
+
+**Stage 1 — Spec Compliance:** Dispatch the `spec-reviewer` agent with the task's *What*, its acceptance criteria and the changed files. → PASS, FAIL, or CANNOT_VERIFY (the requirement depends on code the diff does not show).
 
 **Stage 2 — Code Quality** (only if Stage 1 passes): Dispatch the `quality-reviewer` agent. Checks conventions, test quality, simplicity → Critical / Important / Suggestions.
 
-**Stage 3 — Architecture** (conditional): when a subtask spans modules or adds a new dependency between them, also dispatch the `architecture-reviewer` agent → FITS / CONCERNS / REDESIGN. Single-file subtasks skip this stage.
+**Stage 3 — Architecture** (conditional): when the task spans modules or adds a new dependency between them, also dispatch the `architecture-reviewer` agent → FITS / CONCERNS / REDESIGN.
 
-### 4. Handle Results
+### 5. Handle Results
 
-- A report with no status line → re-dispatch once asking for it; never infer the status from the prose
-- Both pass → check off subtask, move to next
-- After a re-dispatch, a concern, or a CANNOT_VERIFY, append one line to the task's Dev Notes: what was learned, so the next implementer gets it
-- Spec fails → feed findings back, re-dispatch (max 2 retries)
+- Both pass → continue to the DEV exit gate
+- Spec fails → send the specific findings to an implementer for the subtask they belong to, then review again (max 2 retries)
 - Spec cannot verify → read the code it names yourself and decide; if it still depends on a run, record the criterion as untested
 - Quality has Critical → fix and re-review, at most 2 rounds; then stop and follow the `escalation-rules` skill
 - Quality has only Suggestions → note them, proceed
@@ -57,8 +63,7 @@ The two exceptions are in the `escalation-rules` skill: one tier up after repeat
 
 ## Rules
 
-- Sequential implementers only — no parallel dispatch
-- Never skip either review stage
+- One implementer at a time here: subtasks share a working tree. For parallel work on subtasks whose files do not overlap, the user runs `/sk:orchestrate` (worktree isolation)
 - **Never pre-judge a review.** A reviewer's prompt carries the spec, the files and the conventions, never a verdict: no "do not flag", "at most Minor", "the plan chose this" or "this is intentional"
 - Fresh context per implementer: no accumulated conversation, only the task file and its Dev Notes
 - Orchestrator owns the task file, not subagents

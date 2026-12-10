@@ -13,7 +13,7 @@ If they already answer a question this command would ask, use them and skip that
 
 ## Step 1: Read Context
 
-**ALWAYS start by reading:**
+**Read first:**
 1. `docs/system/project-context.md` — Dense project summary (if it exists)
 2. `docs/flows/README.md` — Existing diagrams
 3. `docs/architecture/README.md` — System components

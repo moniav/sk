@@ -26,7 +26,7 @@ internals.
 
 ## Step 2: Read Context
 
-**ALWAYS start by reading:**
+**Read first:**
 1. `docs/system/project-context.md` — what the product does (if it exists)
 2. `docs/user-guides/README.md` — existing guides (avoid duplication)
 3. `docs/features/README.md` — feature docs, to ground claims in real behavior

@@ -1,6 +1,6 @@
 ---
 name: stay-within-limits
-description: Keeps long or parallel agent runs from exhausting the usage limit mid-task, using bounded waves of subagents, a check between waves, and a resume prompt before pausing. Use when fanning out many subagents or starting a run that will last hours.
+description: Keeps long or parallel agent runs from exhausting the usage limit mid-task, by planning against the limits the session shows, sizing waves of subagents to the work, and writing a resume prompt when a real limit is near. Use when fanning out many subagents or starting a run that will last hours.
 ---
 
 # Stay Within Limits — Budget Governance
@@ -13,10 +13,9 @@ Long autonomous runs and parallel fan-out (especially `/sk:orchestrate`) can bur
 
 ## The Rules
 
-1. **Bounded waves.** Dispatch subagents in waves of ~3, not all at once. A smaller concurrent footprint is easier to monitor and cheaper to recover when something fails.
-2. **Check between waves.** After each wave, assess: how much work remains, how much budget is left, whether results are on track. Don't launch the next wave blind.
-3. **Pause before the wall, not at it.** As you approach the usage limit, stop while you still have room to write a clean handoff — don't get cut off mid-edit.
-4. **Emit a self-contained resume prompt** when you pause (format below).
+1. **Plan against real limits.** Use the context, time and usage figures the session shows. If none is shown, do the work: stopping on a guessed limit leaves work undone that there was room to finish.
+2. **Size waves by the work.** Run in parallel the subtasks whose files do not overlap, up to the cap the command gives. Read each wave's results before starting the next, so a failure is caught while it is cheap.
+3. **Write a self-contained resume prompt when a real limit is near or the run is interrupted** (format below), not as a routine ending. Leave room to write it; don't get cut off mid-edit.
 
 ## Resume Prompt Format
 

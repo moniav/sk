@@ -32,6 +32,10 @@ Always pass `--max-cost-usd`.
 Claude Code 2.1.269 or later.
 Git 2.31 or later, or no git on the PATH; the script hides an older git from the run.
 Cases that need `Bash` cannot run on native Windows (no sandbox backend): use WSL2 or CI for those.
+On Linux the sandbox backend is `bubblewrap` plus `socat` (`apt-get install -y bubblewrap socat`); without them every behaviour run is refused before it reaches the model, and `eval-summary` warns that the runs "never reached the model".
+
+**Two things that look like a hang or a filter and are not.**
+The run prints nothing until it ends: the trigger suite takes 10 to 15 minutes on Haiku at `-j 6`. Tags are OR-ed, and `--suite trigger` already adds `--tag trigger`, so adding `--tag <skill>` still runs the whole suite; use `--case <glob>` to run one case.
 
 ## What is in the suite
 

@@ -12,7 +12,7 @@ If they already answer a question this command would ask, use them and skip that
 
 ## Step 1: Read Context
 
-**ALWAYS start by reading these files for context:**
+**Read first, for context:**
 1. `docs/system/project-context.md` — Dense project summary (if it exists)
 2. `docs/README.md` — Documentation index
 3. `docs/conventions/code-style.md` — Coding standards to reference in subtasks
@@ -66,7 +66,7 @@ Fill in the YAML frontmatter with actual values (id, title, priority, epic, date
 - **Approach**: Technical approach referencing project conventions
 - **Affected Areas**: Table with exact file paths (scan codebase to confirm they exist)
 - **Dependencies**: Link to prerequisite tasks or system requirements
-- **Open Questions**: List anything uncertain — these MUST be resolved before DEV
+- **Open Questions**: List anything uncertain — they are resolved before DEV starts
 
 ### DEV Section (define subtasks)
 Each subtask must be:

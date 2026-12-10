@@ -540,6 +540,19 @@ for (const name of skillNames) {
   let emDashes = 0;
   for (const rel of listFilesRel(PKG)) if (rel.endsWith(".md")) emDashes += (read(join(PKG, rel)).match(/\u2014/g) || []).length;
   if (emDashes > 0) warn("em-dashes (3.7)", `${emDashes} in pkg/ markdown`);
+  // Emphasis words are an uncalibrated effort signal; state the rule and its reason instead.
+  // Table rows and code blocks are skipped: severity labels (OK / WARN / CRITICAL) live there.
+  let boosters = 0;
+  for (const rel of listFilesRel(PKG)) {
+    if (!rel.endsWith(".md")) continue;
+    let fenced = false;
+    for (const line of read(join(PKG, rel)).split("\n")) {
+      if (/^\s*(```|~~~)/.test(line)) { fenced = !fenced; continue; }
+      if (fenced || /^\s*\|/.test(line)) continue;
+      boosters += (line.match(/\b(ALWAYS|MUST|CRITICAL|IMPORTANT)\b/g) || []).length;
+    }
+  }
+  if (boosters > 0) warn("boosters", `${boosters} emphasis words (ALWAYS, MUST, CRITICAL, IMPORTANT) in pkg/ markdown prose`);
   warn("listing (2.2, 2.3)", `${listingChars} characters of always-loaded command and skill descriptions`);
 }
 

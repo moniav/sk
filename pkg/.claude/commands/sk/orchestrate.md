@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Orchestrate — Parallel Agent Team
 
-Analyze subtask dependencies, dispatch parallel subagents with worktree isolation, and coordinate the full Plan > Dev > Test lifecycle with two-stage review.
+Analyze subtask dependencies, dispatch parallel subagents with worktree isolation, and coordinate the full Plan > Dev > Test lifecycle with a review of each merged wave.
 
 **Arguments:** `$ARGUMENTS`
 If they already answer a question this command would ask, use them and skip that question. If empty, use the defaults below and ask only for what cannot be inferred.
@@ -18,9 +18,9 @@ Copy the steps below into your todo list before starting. A step you decide not 
 - **Fit check.** Orchestrate only when the task has 3+ independent subtasks. If it has fewer than 3 subtasks, all subtasks are strictly sequential, subtasks share many files, or complexity is XS/S, stop and tell the user to use `/sk:dev` (or `/sk:implement` for the standard single-agent lifecycle).
 - **Approval gate.** Show the execution plan with its token estimate (Step 4) and wait for user approval before dispatching any implementer.
 - **Isolation.** Every parallel agent runs with `isolation: worktree`. Never dispatch parallel agents without it. Each agent works ONLY on its assigned files.
-- **Limits.** Maximum 4 parallel agents per wave. Check usage between waves per the `stay-within-limits` skill. Record actual versus estimated cost in the final summary.
+- **Limits.** Size each wave from the dependency graph, up to 4 parallel agents. Plan against the usage the session shows, per the `stay-within-limits` skill. Record actual versus estimated cost in the final summary.
 - **Merges.** Never auto-resolve merge conflicts: show the conflict and ask the user.
-- **Retries.** Max 2 re-dispatches per subtask after a failed review. 3 failures on any subtask: stop and ask the user, per the `escalation-rules` skill.
+- **Retries.** Max 2 re-dispatches per subtask after a failed review or test run. 3 failures on any subtask: stop and ask the user, per the `escalation-rules` skill.
 - **Models.** Do not pass `model` at dispatch: each agent's definition sets it. The two exceptions are in the `escalation-rules` skill (one tier up after repeated failure, and `haiku` for the subtasks of an XS or S task).
 - **Agent names.** Agent types below are the names SK registers. When SK is installed as a plugin they carry the `sk:` prefix (for example `sk:implementer`).
 
@@ -30,7 +30,7 @@ Copy the steps below into your todo list before starting. A step you decide not 
 2. The task or epic file to orchestrate
 3. `${CLAUDE_PLUGIN_ROOT}/.claude/skills/subagent-driven-development/SKILL.md`
 4. `${CLAUDE_PLUGIN_ROOT}/.claude/skills/escalation-rules/SKILL.md` (failure handling)
-5. `${CLAUDE_PLUGIN_ROOT}/.claude/skills/stay-within-limits/SKILL.md` (dispatch in waves of ~3, check usage between waves)
+5. `${CLAUDE_PLUGIN_ROOT}/.claude/skills/stay-within-limits/SKILL.md` (plan against the limits the session shows; read each wave before the next)
 
 Skip convention files that are empty or contain only template placeholders; agents then infer patterns from the existing codebase.
 
@@ -71,7 +71,7 @@ Done when the analyzer's output has a file conflict map, a dependency graph, an 
 - Overhead: ~30% more tokens for isolation + reviews
 - Wall-clock speedup: ~{X}x faster
 ### Proceed?
-Each parallel agent gets an isolated git worktree, fresh context, and two-stage review (spec + quality).
+Each parallel agent gets an isolated git worktree, fresh context; each merged wave gets a spec and quality review.
 ```
 
 **Wait for user approval before dispatching.** If the user says the cost is too high, offer three options: run the largest wave in parallel and the rest sequential; run fully sequential (stop here; the user runs `/sk:dev` instead); or reduce team size (cap at 2 parallel agents).
@@ -110,31 +110,40 @@ For each subtask in wave:
 ```
 
 As agents report:
-- **DONE**: queue for review
-- **DONE_WITH_CONCERNS**: queue for review, note concerns
+- **DONE**: ready to merge
+- **DONE_WITH_CONCERNS**: ready to merge; pass the concerns to the wave's reviewers
 - **NEEDS_CONTEXT**: provide context, re-dispatch (1 retry)
 - **BLOCKED**: park subtask, ask user, continue other agents
 
-## Step 7: Two-Stage Review (Per Subtask)
+## Step 7: Merge Wave Results
 
-Run after each agent completes. Reviews for different subtasks can run in parallel.
+1. Once every subtask in the wave has reported DONE or DONE_WITH_CONCERNS, list the worktree branches from this wave.
+2. Merge them one at a time into the feature branch: `git merge {subtask-branch} --no-ff -m "feat: {subtask description}"`
+3. Run the project's test command after the merges. The wave is merged only when it exits with zero failures.
+4. On a merge conflict: show the conflict to the user with context from both agents and ask how to resolve it.
+5. On test failure: identify which subtask's changes cause it and re-dispatch that subtask's implementer with the failure output.
+6. Remove the worktrees of completed subtasks.
+
+## Step 8: Review the Merged Wave
+
+Review the wave once, on its merged diff. One review per wave sees how the subtasks fit together, which a review per subtask cannot, and costs a fraction of it. Review a single subtask before merging only when a late finding would be expensive (a migration, auth, a change later waves build on); say which and why.
 
 **Stage 1: Spec Compliance**
 ```
 Use Agent tool:
-  description: "Spec review ST-{N}"
+  description: "Spec review wave {W}"
   subagent_type: spec-reviewer
   prompt: |
-    Subtask spec: {spec}
+    Subtask specs: {specs of this wave}
     Acceptance criteria: {relevant ACs}
-    Files changed: {list from implementer report}
-    Read the actual code and verify it matches the spec. Output PASS, FAIL or CANNOT_VERIFY.
+    Files changed: {lists from the implementer reports}
+    Read the actual code and verify it matches each spec. Output PASS, FAIL or CANNOT_VERIFY per subtask.
 ```
 
 **Stage 2: Code Quality (only if Stage 1 passes)**
 ```
 Use Agent tool:
-  description: "Quality review ST-{N}"
+  description: "Quality review wave {W}"
   subagent_type: quality-reviewer
   prompt: |
     Files changed: {list}
@@ -143,25 +152,15 @@ Use Agent tool:
     Review for conventions, test quality, and simplicity.
 ```
 
-**Stage 3: Architecture (conditional).** When a subtask spans modules or adds a new dependency between them, also dispatch the `architecture-reviewer` agent, which returns FITS / CONCERNS / REDESIGN. Single-file subtasks skip this stage. Treat REDESIGN like a Spec FAIL (re-dispatch with the recommended approach).
+**Stage 3: Architecture (conditional).** When the wave spans modules or adds a new dependency between them, also dispatch the `architecture-reviewer` agent, which returns FITS / CONCERNS / REDESIGN. Treat REDESIGN like a Spec FAIL (re-dispatch with the recommended approach).
 
 A reviewer's prompt carries the spec, the files and the conventions, never a verdict: no "do not flag", "at most Minor", "the plan chose this" or "this is intentional".
 
 **Handle review results:**
 - Spec CANNOT_VERIFY: read the code it names and decide; if it still depends on a run, record the criterion as untested
-- Spec PASS + Quality clean: mark subtask done
-- Spec PASS + Quality suggestions only: note suggestions, mark done
-- Spec PASS + Quality critical, or Spec FAIL: re-dispatch implementer with findings (max 2 retries)
+- Spec PASS + Quality clean, or suggestions only (note them): the wave is done
+- Spec FAIL or Quality critical: re-dispatch the implementer of the subtask the finding belongs to, with the specific findings, on the feature branch; re-run the tests and the failed review (max 2 retries)
 - 2 retries exhausted: escalate to user per escalation-rules skill
-
-## Step 8: Merge Wave Results
-
-1. Once every subtask in the wave has passed review, list the worktree branches from this wave.
-2. Merge them one at a time into the feature branch: `git merge {subtask-branch} --no-ff -m "feat: {subtask description}"`
-3. Run the project's test command after the merges. The wave is merged only when it exits with zero failures.
-4. On a merge conflict: show the conflict to the user with context from both agents and ask how to resolve it.
-5. On test failure: identify which subtask's changes cause it and re-dispatch that subtask's implementer with the failure output.
-6. Remove the worktrees of completed subtasks.
 
 ## Step 9: Next Wave
 
