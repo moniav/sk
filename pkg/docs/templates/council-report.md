@@ -28,7 +28,7 @@
 
 ## Agreement Map
 
-<!-- From Round 1: each row is a persona, each column is the persona it judged. A = agree, D = disagree. -->
+<!-- From Round 1: each row is a persona, each column is the persona it judged (it saw that position by letter only). A = agree, D = disagree. An all-A map is a valid result. -->
 
 | | {persona 1} | {persona 2} | {persona 3} |
 |---|---|---|---|
@@ -38,6 +38,15 @@
 
 <!-- One or two sentences: where seats on different models reached the same conclusion independently
      in Round 0 (strong signal), and where the split follows the model rather than the mandate (weak signal). -->
+
+## Claims Checked
+
+<!-- Every checkable claim the positions rest on, checked by the orchestrator before the synthesis.
+     "none: a question of taste or priority" when there was nothing to check. -->
+
+| Claim | Raised by | Result | Where checked |
+|-------|-----------|--------|---------------|
+| {claim} | {persona} | held / wrong / could not check | <!-- file:line, source, command --> |
 
 ## Dissenting Opinions
 
