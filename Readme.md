@@ -4,7 +4,7 @@
 
 SK is a Claude Code plugin. An idea goes in; what comes out is a PRD that has been argued with, epics cut from it, a Plan > Dev > Test lifecycle with proof at every gate, and a documentation tree the agent reads before it writes a line and keeps current as the code grows. The same machine runs the rest of the company: reviews, releases, operations, marketing, an executive team, and routines that work while nobody is watching.
 
-55 slash commands, 28 skills and 9 agents, installed once per machine. Your project keeps only `docs/` and `CLAUDE.md`.
+55 slash commands, 29 skills and 9 agents, installed once per machine. Your project keeps only `docs/` and `CLAUDE.md`.
 
 ```bash
 claude plugin marketplace add moniav/sk && claude plugin install sk@shipkit
@@ -31,8 +31,9 @@ Two places, one system:
 Claude Code plugin cache (installed once, updated by Claude Code)
 ├── commands/sk/        55 slash commands: /sk:prd, /sk:plan, /sk:dev, /sk:test, /sk:review, ...
 ├── agents/             9 agents: implementer, six reviewers, dependency-analyzer, debugger
-├── skills/             28 skills: TDD, verification, escalation, flow design, architecture, legal, ops, ...
-└── cli.mjs             the script behind /sk:scaffold
+├── skills/             29 skills: TDD, verification, escalation, flow design, architecture, legal, ops, ...
+├── cli.mjs             the script behind /sk:scaffold
+└── guest.mjs           read-only opinion from Codex or Gemini, if you have one
 
 your-project/ (created by /sk:scaffold; yours to edit and commit)
 ├── CLAUDE.md                    the agent reads this first (under 100 lines)
@@ -385,13 +386,14 @@ sk/                              ← SK source repository
 ├── package.json                 ← Private: version, npm test, npm run dev (claude --plugin-dir ./pkg)
 ├── pkg/                         ← The plugin root: everything that ships
 │   ├── cli.mjs                  ← The script behind /sk:scaffold: init, update (docs), migrate
+│   ├── guest.mjs                ← Read-only opinion from Codex or Gemini (guest-seat skill)
 │   ├── .claude-plugin/          ← plugin.json
 │   ├── CLAUDE.md                ← Template CLAUDE.md installed into projects
 │   ├── docs/                    ← Template documentation tree
 │   └── .claude/                 ← Commands, agents, skills
 │       ├── commands/sk/         ← 55 slash commands
 │       ├── agents/              ← 9 agents: implementer, six reviewers, dependency-analyzer, debugger
-│       └── skills/              ← 28 skills: 12 the model fires itself (TDD, verification, escalation, ...), the rest loaded by commands (research, interviewing, product-brief, flow-design, architecture-design, prototype, ...)
+│       └── skills/              ← 29 skills: 12 the model fires itself (TDD, verification, escalation, ...), the rest loaded by commands (research, interviewing, product-brief, flow-design, architecture-design, prototype, ...)
 └── docs/, dev-docs/             ← SK's own docs (dogfood instance) and planning notes, not shipped
 ```
 
@@ -433,7 +435,7 @@ sk/                              ← SK source repository
 
 ![Plan review loop](https://raw.githubusercontent.com/moniav/sk/main/assets/plan-review-loop.png)
 
-**A second AI, if you have one** — SK runs on Claude Code alone. To have Codex or Gemini review a plan, a council report or a diff read-only, see [Add a second AI to your reviews](docs/user-guides/add-a-second-ai.md).
+**A second AI, if you have one** — SK runs on Claude Code alone, and needs no other plugin. If the `codex` or `agy` (Gemini) CLI is installed and signed in, `/sk:council` offers a guest seat from that model family and `/sk:plan` runs a guest plan review when you ask for one. The guest is read-only: SK starts it with the tool's own switches for no writes, no connectors and no hooks. See [Add a second AI to your reviews](docs/user-guides/add-a-second-ai.md).
 
 **Behavioral guardrails** — LLMs over-engineer, make hidden assumptions, and drift from scope. Five principles (surface assumptions, do exactly what's asked, keep it simple, verify with evidence, track deliberate shortcuts via `sk-debt` markers) are embedded in every lifecycle command to counteract this. See `docs/conventions/coding-behavior.md`.
 

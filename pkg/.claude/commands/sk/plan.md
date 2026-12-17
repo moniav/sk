@@ -165,6 +165,8 @@ For high-stakes work — architecture, backend, data-model, migration, or multi-
 
 A PASS covers the plan as reviewed: if a subtask, decision or criterion changes afterwards, dispatch the reviewer again before the exit gate.
 
+**Only if the user asked for another AI or model family to review the plan** (Codex, Gemini): follow `${CLAUDE_PLUGIN_ROOT}/.claude/skills/guest-seat/SKILL.md`; the runner is `node "${CLAUDE_PLUGIN_ROOT}/guest.mjs"`. The brief asks for a review of the task file against the code. Each finding gets a disposition like a reviewer agent's, labelled with the guest's tool and model.
+
 Route every unresolved judgment call into the Open Questions table **with a recommended answer** — never silently assume. Do not exit PLAN with a known decision left implicit.
 
 For each hard-to-reverse decision, apply the three-gate ADR test in `${CLAUDE_PLUGIN_ROOT}/.claude/skills/architecture-design/SKILL.md` (section 5): when all three hold, write the ADR now and link it from Technical Decisions; otherwise the decision stays in the task file.

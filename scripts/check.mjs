@@ -9,7 +9,7 @@
 
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, appendFileSync } from "fs";
 import { createHash } from "crypto";
-import { dirname, join, resolve } from "path";
+import { dirname, join, relative, resolve } from "path";
 import { fileURLToPath } from "url";
 import { spawnSync } from "child_process";
 import { tmpdir } from "os";
@@ -384,7 +384,7 @@ for (const name of READ_ONLY) {
 // Skills loaded by commands, never by hand: hidden from both the model and the / menu.
 // headless-operation is the exception on the model side: a scheduled prompt is stored
 // outside SK and cannot carry an install path, so it reaches the skill by name.
-const INTERNAL_SKILLS = ["git-commit-flow", "subtask-execution", "research", "headless-operation", "executive-meeting", "interviewing", "prototype", "product-brief", "flow-design", "architecture-design"];
+const INTERNAL_SKILLS = ["git-commit-flow", "subtask-execution", "research", "headless-operation", "executive-meeting", "interviewing", "prototype", "product-brief", "flow-design", "architecture-design", "guest-seat"];
 const REACHED_BY_NAME = ["headless-operation"];
 for (const name of INTERNAL_SKILLS) {
   const path = join(skillsDir, name, "SKILL.md");
@@ -528,6 +528,98 @@ for (const name of skillNames) {
         if (!ctx.includes("TASK-7") || !ctx.includes("docs/tasks/TASK-7-export.md")) err("hook", `session-start (${label}) briefing lacks the task id or file`);
         if (/[\u0000-\u0008\u000b-\u001f]/.test(ctx)) err("hook", `session-start (${label}) briefing carries control characters`);
       }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+}
+
+// --- 6c. Guest runner (pkg/guest.mjs) ---
+// It hands the project to another vendor's tool, so its limits are checked on every run:
+// no write mode exists, both tools are started with their read-only switches, a guest cannot
+// start a guest, and a failed or empty round is never reported as an answer. The tools are
+// fakes (Node scripts), so no model is called.
+
+{
+  const script = join(PKG, "guest.mjs");
+  if (!existsSync(script)) err("guest", "pkg/guest.mjs is missing");
+  else {
+    const src = read(script);
+    for (const banned of ["workspace-write", "danger-full-access", "dangerously", "--yolo", "shell: true"]) {
+      if (src.includes(banned)) err("guest", `pkg/guest.mjs contains "${banned}": the guest runner is read-only and starts tools without a shell`);
+    }
+    if (/^import .* from ["'](?!fs|os|path|child_process)[^"']+["']/m.test(src)) err("guest", "pkg/guest.mjs imports something other than fs, os, path and child_process");
+    const dir = mkdtempSync(join(tmpdir(), "sk-guest-check-"));
+    try {
+      cpSync(script, join(dir, "guest.mjs")); // a bare copy, as in the plugin cache
+      const proj = join(dir, "proj");
+      mkdirSync(proj);
+      const log = join(dir, "log.json");
+      writeFileSync(join(dir, "fake-codex.mjs"), `import { writeFileSync, readFileSync } from "fs";
+const a = process.argv.slice(2);
+if (a[0] === "--version") { console.log("codex-cli 0.0.0"); process.exit(0); }
+writeFileSync(process.env.FAKE_LOG, JSON.stringify({ argv: a, brief: readFileSync(0, "utf-8"), guest: process.env.SK_GUEST }));
+if (process.env.FAKE_MODE !== "empty") writeFileSync(a[a.indexOf("-o") + 1], "codex answer");
+if (process.env.FAKE_MODE !== "nofinish") console.log(JSON.stringify({ type: "turn.completed" }));
+`);
+      writeFileSync(join(dir, "fake-agy.mjs"), `import { writeFileSync, readFileSync } from "fs";
+const a = process.argv.slice(2);
+if (a[0] === "--version") { console.log("agy 0.0.0"); process.exit(0); }
+writeFileSync(process.env.FAKE_LOG, JSON.stringify({ argv: a, settings: JSON.parse(readFileSync(a[a.indexOf("--settings") + 1], "utf-8")) }));
+console.log(JSON.stringify({ event: "result", result: { status: process.env.FAKE_MODE === "fail" ? "ERROR" : "SUCCESS", response: "agy answer" } }));
+`);
+      const baseEnv = { ...process.env, SK_GUEST_CODEX_CLI: join(dir, "fake-codex.mjs"), SK_GUEST_GEMINI_CLI: join(dir, "fake-agy.mjs"), FAKE_LOG: log, TMPDIR: dir, TEMP: dir, TMP: dir };
+      delete baseEnv.SK_GUEST;
+      const guest = (args, env = {}, input = "Review the plan.") => {
+        rmSync(log, { force: true });
+        const r = spawnSync(process.execPath, [join(dir, "guest.mjs"), ...args], { cwd: dir, input, encoding: "utf-8", timeout: 60000, env: { ...baseEnv, ...env } });
+        let out = null;
+        try { out = JSON.parse(r.stdout.trim().split("\n").pop()); } catch { /* reported below */ }
+        let seen = null;
+        try { seen = JSON.parse(readFileSync(log, "utf-8")); } catch { /* the tool was not started */ }
+        return { status: r.status, out, seen };
+      };
+      const expectRefusal = (label, r, started = false) => {
+        if (!r.out || r.out.ok !== false || r.status === 0) err("guest", `${label}: expected a refusal, got ${JSON.stringify(r.out)}`);
+        if (!started && r.seen) err("guest", `${label}: the tool was started although the round had to be refused`);
+      };
+
+      const det = guest(["detect"]);
+      if (!det.out || det.out.usable.join() !== "codex,gemini") err("guest", `detect did not list both fake tools: ${JSON.stringify(det.out)}`);
+      if (det.seen) err("guest", "detect started a model round");
+
+      const cx = guest(["ask", "--seat", "codex", "--cwd", proj]);
+      if (!cx.out || !cx.out.ok || !cx.seen) err("guest", `codex ask failed: ${JSON.stringify(cx.out)}`);
+      else {
+        const argv = cx.seen.argv;
+        const s = argv.indexOf("-s");
+        if (s === -1 || argv[s + 1] !== "read-only") err("guest", "codex is not started with -s read-only");
+        for (const flag of ["--ignore-user-config", "--ignore-rules", 'approval_policy="never"']) if (!argv.includes(flag)) err("guest", `codex is started without ${flag}`);
+        for (const feature of ["apps", "plugins", "hooks"]) if (!argv.some((x, i) => x === "--disable" && argv[i + 1] === feature)) err("guest", `codex is started without --disable ${feature}`);
+        if (cx.seen.brief.trim() !== "Review the plan.") err("guest", "the brief did not reach codex on standard input");
+        if (cx.seen.guest !== "1") err("guest", "the guest is not marked with SK_GUEST, so it could start a guest of its own");
+        if (read(cx.out.answer) !== "codex answer") err("guest", "the codex answer file does not hold the answer");
+        if (!relative(proj, cx.out.run_dir).startsWith("..")) err("guest", "the run folder is inside the project");
+      }
+
+      const gm = guest(["ask", "--seat", "gemini", "--cwd", proj]);
+      if (!gm.out || !gm.out.ok || !gm.seen) err("guest", `gemini ask failed: ${JSON.stringify(gm.out)}`);
+      else {
+        const deny = gm.seen.settings.permissions.deny;
+        for (const rule of ["write_file(*)", "command(*)", "mcp(*)"]) if (!deny.includes(rule)) err("guest", `agy is started without the deny rule ${rule}`);
+        if (gm.seen.settings.permissions.allow.some((x) => /^(write_file|command|mcp)/.test(x))) err("guest", "agy is given a write, command or MCP allow rule");
+      }
+
+      expectRefusal("codex turn that never completed", guest(["ask", "--seat", "codex", "--cwd", proj], { FAKE_MODE: "nofinish" }), true);
+      expectRefusal("codex turn without an answer", guest(["ask", "--seat", "codex", "--cwd", proj], { FAKE_MODE: "empty" }), true);
+      expectRefusal("agy round that ended in an error", guest(["ask", "--seat", "gemini", "--cwd", proj], { FAKE_MODE: "fail" }), true);
+      expectRefusal("a guest starting a guest", guest(["ask", "--seat", "codex", "--cwd", proj], { SK_GUEST: "1" }));
+      expectRefusal("an empty brief", guest(["ask", "--seat", "codex", "--cwd", proj], {}, " \n"));
+      expectRefusal("a write flag", guest(["ask", "--seat", "codex", "--cwd", proj, "--write", "out"]));
+      expectRefusal("an unknown seat", guest(["ask", "--seat", "claude", "--cwd", proj]));
+      mkdirSync(join(proj, ".codex"));
+      writeFileSync(join(proj, ".codex", "config.toml"), "");
+      expectRefusal("a project with its own Codex config", guest(["ask", "--seat", "codex", "--cwd", proj]));
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

@@ -50,7 +50,7 @@ sk/
 │   ├── .claude-plugin/     plugin.json
 │   ├── CLAUDE.md           template for target projects (under 100 lines)
 │   ├── docs/               template documentation tree
-│   └── .claude/            commands (56), agents (9), skills (28)
+│   └── .claude/            commands (56), agents (9), skills (29)
 ├── .claude/                settings.json only
 ├── docs/                   dogfood instance of the doc system (not shipped)
 └── dev-docs/               plans, reports, guides, evals (not shipped)
@@ -62,7 +62,7 @@ sk/
 |----------|-------|----------|
 | Slash commands | 56 | `pkg/.claude/commands/sk/` |
 | Agents | 9 | `pkg/.claude/agents/`: implementer, spec-reviewer, plan-reviewer, quality-reviewer, security-reviewer, perf-reviewer, architecture-reviewer, dependency-analyzer, debugger |
-| Skills | 28 | `pkg/.claude/skills/`: 11 model-invoked, 17 user-invoked or loaded by commands |
+| Skills | 29 | `pkg/.claude/skills/`: 11 model-invoked, 18 user-invoked or loaded by commands |
 | Doc templates | 27 | `pkg/docs/templates/` |
 | Convention docs | 7 | `pkg/docs/conventions/` |
 | SOPs | 2 | `pkg/docs/sop/` |
