@@ -156,11 +156,20 @@ For high-stakes work — architecture, backend, data-model, migration, or multi-
 3. **A menu of options where the plan should commit to one** — pick a direction and justify it; don't defer the decision into DEV.
 4. **Obvious missing decisions** — error handling, edge cases, rollout/migration order.
 
+**Only if you dispatched a reviewer agent** (skip this block otherwise, and note `self-reviewed` in Phase Analysis): its findings are advice you arbitrate, over at most 3 rounds.
+
+1. Give every finding a disposition in Phase Analysis: **accepted** (with the plan change) or **rejected** (with the reason and evidence). Accepting every finding defeats the review as surely as ignoring them all.
+2. When an accepted finding replaces a decision, change every subtask and criterion that still states the old one.
+3. Dispatch the same reviewer again with the revised plan, its findings and your dispositions. Stop at PASS.
+4. Still FAIL after round 3: each open finding goes into Open Questions with the reviewer's position and yours. Never record a FAIL as a pass.
+
+A PASS covers the plan as reviewed: if a subtask, decision or criterion changes afterwards, dispatch the reviewer again before the exit gate.
+
 Route every unresolved judgment call into the Open Questions table **with a recommended answer** — never silently assume. Do not exit PLAN with a known decision left implicit.
 
 For each hard-to-reverse decision, apply the three-gate ADR test in `${CLAUDE_PLUGIN_ROOT}/.claude/skills/architecture-design/SKILL.md` (section 5): when all three hold, write the ADR now and link it from Technical Decisions; otherwise the decision stays in the task file.
 
-Done when each of the four failure classes has a written finding or `none found`, and, if a reviewer agent was dispatched, its verdict is quoted.
+Done when each of the four failure classes has a written finding or `none found`; and, if a reviewer agent was dispatched, its last verdict is quoted with the round it came from, every finding has a disposition, and the plan has not changed since that verdict.
 
 ## Step 6: Validate Plan
 
@@ -176,7 +185,7 @@ Run the PLAN exit gate checklist:
 - [ ] Affected Areas table has a Docs row naming each doc to update, or `none`
 - [ ] Technical Decisions names the existing file or pattern the approach follows, and the past tasks used (or `Past work: none found`)
 - [ ] Approach is the simplest that satisfies acceptance criteria: every subtask traces to a criterion (no speculative features)
-- [ ] Adversarial self-review done: each of the four failure classes has a written finding or `none found`, and every hard-to-reverse decision is listed in Technical Decisions or Open Questions
+- [ ] Adversarial self-review done: each of the four failure classes has a written finding or `none found`, every hard-to-reverse decision is listed in Technical Decisions or Open Questions (and, only if a reviewer agent was dispatched, its last verdict is on the plan as it now stands)
 ```
 
 State the count (`PLAN gate: N/10`). Do not go to Step 7 with a box unchecked: fix it, or stop and tell the user which box and why.

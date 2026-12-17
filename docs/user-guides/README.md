@@ -20,3 +20,4 @@ guides cover the workflows that span multiple files/commands.
 | [Run your marketing with SK](./run-your-marketing.md) | Developers/founders producing goal-linked marketing | current |
 | [Install SK as a Claude Code plugin](./install-as-plugin.md) | Everyone: the plugin is the only install since 3.0 | current |
 | [Meet your executive team](./meet-your-executive-team.md) | Founders running the company with CEO/CTO/CMO/COO seats | current |
+| [Add a second AI to your reviews](./add-a-second-ai.md) | Developers with a Codex or Gemini subscription who want another model family to review plans, decisions and code | current |
