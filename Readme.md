@@ -425,7 +425,15 @@ sk/                              ← SK source repository
 
 ![One orchestrate wave](https://raw.githubusercontent.com/moniav/sk/main/assets/orchestrate-wave.png)
 
-**Advisory council** — `/sk:council` convenes 3-5 AI personas with genuinely incompatible value systems (pragmatist vs architect vs adversary) to debate strategic questions. Structured rounds: independent positions (zero cross-visibility), challenge, optional rebuttal, synthesis. Produces a decision report with recommendation, confidence, dissent, and conditions for reversal. A plan-arbiter mode resolves competing plans via a ranked tiebreaker instead of blending them.
+**Advisory council** — `/sk:council` convenes 3-5 AI personas with genuinely incompatible value systems (pragmatist vs architect vs adversary) to debate strategic questions. Structured rounds: independent positions (zero cross-visibility), a challenge round where positions travel as "Position A, B, C" with no persona or model name, an optional rebuttal, then a claim check: the orchestrator verifies every file, line, flag and number the positions rest on before it writes the synthesis. No seat is forced to disagree; an all-agree result is valid when each agreement says what was checked. Produces a decision report with recommendation, confidence, claims checked, dissent, and conditions for reversal. A plan-arbiter mode resolves competing plans via a ranked tiebreaker instead of blending them.
+
+![Council rounds](https://raw.githubusercontent.com/moniav/sk/main/assets/council-rounds.png)
+
+**Plan review loop** — for high-stakes work `/sk:plan` dispatches the `plan-reviewer` agent, gives every finding a disposition (accepted, or rejected with a reason), and has the same reviewer read the revised plan, up to three rounds. Findings still open at the cap go to the user with both positions, and a plan edited after a PASS is reviewed again.
+
+![Plan review loop](https://raw.githubusercontent.com/moniav/sk/main/assets/plan-review-loop.png)
+
+**A second AI, if you have one** — SK runs on Claude Code alone. To have Codex or Gemini review a plan, a council report or a diff read-only, see [Add a second AI to your reviews](docs/user-guides/add-a-second-ai.md).
 
 **Behavioral guardrails** — LLMs over-engineer, make hidden assumptions, and drift from scope. Five principles (surface assumptions, do exactly what's asked, keep it simple, verify with evidence, track deliberate shortcuts via `sk-debt` markers) are embedded in every lifecycle command to counteract this. See `docs/conventions/coding-behavior.md`.
 
