@@ -38,6 +38,9 @@ const CASES = [
   ["preload", (d) => appendFileSync(join(d, "pkg/.claude/commands/sk/recap.md"), "\n- Status: !`git status --short 2>/dev/null | head -5 || true`\n")],
   ["hook", (d) => edit(d, "pkg/hooks/session-start.mjs", "For reference only:", "Resume now:")],
   ["read-only", (d) => edit(d, "pkg/.claude/commands/sk/recap.md", "still only reports", "only reports")],
+  ["guest", (d) => edit(d, "pkg/guest.mjs", '"-s", "read-only"', '"-s", "workspace-write"')],
+  ["guest", (d) => edit(d, "pkg/guest.mjs", '"write_file(*)"]', '"execute_url(x)"]')],
+  ["guest", (d) => edit(d, "pkg/guest.mjs", 'if (process.env.SK_GUEST) fail(', 'if (false) fail(')],
 ];
 
 let failed = 0;

@@ -14,7 +14,7 @@ There is no runtime server, database or API.
 
 ```mermaid
 graph TD
-    PKG["pkg/ is everything that ships<br/>56 commands, 9 agents, 28 skills<br/>doc templates, CLAUDE.md template"]
+    PKG["pkg/ is everything that ships<br/>56 commands, 9 agents, 29 skills<br/>doc templates, CLAUDE.md template"]
 
     PKG -->|"Plugin channel<br/>claude plugin install sk@shipkit"| CACHE["Claude Code plugin cache<br/>commands, agents, skills<br/>outside the project"]
     PKG -->|"Plugin channel<br/>/sk:scaffold"| PDOCS["Project<br/>docs/ and CLAUDE.md"]
@@ -36,12 +36,13 @@ graph TD
 | Component | Location | Purpose |
 |-----------|----------|---------|
 | Scaffold script | `pkg/cli.mjs` | init, update (docs), migrate. Zero dependencies; ships inside the plugin |
+| Guest runner | `pkg/guest.mjs` | `detect` and `ask`: one read-only round with the user's own `codex` or `agy` CLI, for `/sk:council` and `/sk:plan` through the `guest-seat` skill. Zero dependencies; no write mode |
 | Payload and plugin root | `pkg/` | Everything that ships |
 | Plugin manifest | `pkg/.claude-plugin/plugin.json` | Name `sk`, version (equals `package.json`), component paths |
 | Marketplace | `.claude-plugin/marketplace.json` | Marketplace `shipkit`, installs `sk` from `./pkg` |
 | Commands | `pkg/.claude/commands/sk/` | 56 slash commands; six are model-invocable |
 | Agents | `pkg/.claude/agents/` | implementer, spec-reviewer, plan-reviewer, quality-reviewer, security-reviewer, perf-reviewer, architecture-reviewer, dependency-analyzer, debugger |
-| Skills | `pkg/.claude/skills/` | 28 skills: 11 model-invoked, 17 user-invoked or loaded by commands (internal: research, interviewing, product-brief, flow-design, architecture-design, prototype, git-commit-flow, subtask-execution, executive-meeting, headless-operation) |
+| Skills | `pkg/.claude/skills/` | 29 skills: 11 model-invoked, 18 user-invoked or loaded by commands (internal: guest-seat, research, interviewing, product-brief, flow-design, architecture-design, prototype, git-commit-flow, subtask-execution, executive-meeting, headless-operation) |
 | Doc templates | `pkg/docs/templates/` | 27 templates |
 | Conventions | `pkg/docs/conventions/` | Code style, coding behaviour, file structure, git workflow, testing, doc lifecycle, delegation policy |
 | Check script | `scripts/check.mjs` | `npm test`: counts, frontmatter, gating, paths, models, plugin manifest, and init / update / migrate regressions |

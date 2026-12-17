@@ -6,7 +6,7 @@
 
 ## What you'll accomplish
 
-SK's 55 commands, 28 skills and 9 agents installed once per machine and updated by Claude Code, while each project owns only its `docs/` tree and `CLAUDE.md`.
+SK's 55 commands, 29 skills and 9 agents installed once per machine and updated by Claude Code, while each project owns only its `docs/` tree and `CLAUDE.md`.
 
 The plugin is the only way to install SK since 3.0. Where it runs: everything in the Claude Code CLI and in Cowork; in the Claude web and desktop chat the skills and commands load but agents do not, so commands that dispatch agents (`/sk:review`, `/sk:implement`, `/sk:orchestrate`) need the CLI or Cowork.
 

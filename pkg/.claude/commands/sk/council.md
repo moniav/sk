@@ -71,6 +71,13 @@ A persona keeps its model for every round. The user may reassign models, or put 
 
 Custom personas are allowed on request. Each needs a **clear mandate** (what they optimize for), a **concrete bias** (what they are against, specific not abstract), a **challenge duty** (tests every other position before agreeing with it), and a model.
 
+**Guest seat (optional).** A seat from another model family (Codex or Gemini) is stronger evidence than a fourth Claude seat. Follow `${CLAUDE_PLUGIN_ROOT}/.claude/skills/guest-seat/SKILL.md`; the runner is `node "${CLAUDE_PLUGIN_ROOT}/guest.mjs"`. Run its detect step now, and make its offer part of the composition question when a tool is installed. A guest that the user accepts:
+- takes Round 0 only, in parallel with the personas: the same question, context and shared evidence, and no persona;
+- gets a letter in Step 6 like any other position, so the personas judge it in Round 1 without knowing it is the guest;
+- has its claims checked in Step 9, and appears in the Vote Summary and Agreement Map with its tool and model as the runner reported them (its own row stays empty: it judged nobody).
+
+A guest round that fails is reported and the council goes on without it; no Claude seat takes its place.
+
 Confirm the composition: **"Council of {N}: {name (model), ...}. Proceed?"**
 
 Then show the cost estimate before dispatching anything: **"This council will use approximately {N} personas over {R} rounds (~{T}K tokens). Proceed?"**

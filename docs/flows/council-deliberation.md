@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-17
 **Lifecycle:** current
-**Source:** `pkg/.claude/commands/sk/council.md`, `pkg/docs/templates/council-report.md`
+**Source:** `pkg/.claude/commands/sk/council.md`, `pkg/.claude/skills/guest-seat/SKILL.md`, `pkg/guest.mjs`, `pkg/docs/templates/council-report.md`
 **Type:** Flowchart
 **Format:** Mermaid
 
@@ -24,6 +24,8 @@ flowchart TD
     RS -->|yes| R["One research subagent<br/>neutral fact sheet, same for every seat"]
     RS -->|no| R0
     R --> R0["Round 0: independent positions<br/>one subagent per persona, each on its own model,<br/>no seat sees another"]
+    OK -.->|"guest accepted"| G["Guest seat (optional)<br/>Codex or Gemini, read-only,<br/>Round 0 only, no persona"]
+    G -.-> SUM
     R0 --> SUM["Summarize and letter the positions<br/>Position A, B, C: the key stays with the orchestrator"]
     SUM --> R1["Round 1: challenge<br/>each seat tests every other position,<br/>AGREE or DISAGREE with what it checked"]
     R1 --> CV{Majority on one<br/>recommendation?}
@@ -45,6 +47,7 @@ flowchart TD
     style CV fill:#264653,color:#fff
     style FU fill:#264653,color:#fff
     style CC fill:#e9c46a,color:#000
+    style G fill:#f4f1ea,color:#000
     style REP fill:#2a9d8f,color:#fff
 ```
 
@@ -55,7 +58,7 @@ A picture of the same rounds, with what changed, is in the README: `assets/counc
 | # | User does | System does |
 |---|-----------|-------------|
 | 1 | Asks the question | Reads project context, stack, architecture and past decisions; restates the question in one sentence |
-| 2 | Confirms the question, the seats, their models and the token estimate | Nothing is dispatched before this yes |
+| 2 | Confirms the question, the seats, their models and the token estimate; says yes or no to a guest seat if one is offered | Looks for the `codex` and `agy` tools (no model is started). Nothing is dispatched before this yes |
 | 3 | Says whether to research first | Optional: one research subagent writes a fact sheet every seat receives |
 | 4 | Waits | Round 0: every persona writes its position alone. Seats that agree here, on different models, are the strongest signal |
 | 5 | Waits | Positions are compressed and lettered. Round 1: each seat judges the other positions by letter, with no persona or model name, and says what it checked |
@@ -73,10 +76,11 @@ A picture of the same rounds, with what changed, is in the README: `assets/counc
 | A key argument rests on a wrong claim | 7 | The argument is dropped from Key Arguments and named in the report | A claim is not a fact until checked |
 | A claim cannot be checked | 7 | Marked "could not check"; the argument is labelled as resting on it | Same |
 | All seats put on one model | 2 | Allowed; the report says the agreement map shows mandates only | Seats run on different models |
+| The guest round fails (signed out, timeout, refused project) | 4 | Reported with the tool's own error; the council goes on without it and no Claude seat takes its place | Never swap silently |
 | The input is two or more complete plans | 1 | Plan-Arbiter Mode: plans compared as Plan A, Plan B without authorship; one spine chosen, ideas grafted | Never average plans |
 
 ## Related Docs
 
-- [Add a second AI to your reviews](../user-guides/add-a-second-ai.md): a seat from another model family
+- [Add a second AI to your reviews](../user-guides/add-a-second-ai.md): setting up the guest seat
 - [Plan review](./plan-review.md)
 - [Council report template](../templates/council-report.md)

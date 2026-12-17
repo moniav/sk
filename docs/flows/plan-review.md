@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-17
 **Lifecycle:** current
-**Source:** `pkg/.claude/commands/sk/plan.md` (Step 5 and Step 6), `pkg/.claude/agents/plan-reviewer.md`
+**Source:** `pkg/.claude/commands/sk/plan.md` (Step 5 and Step 6), `pkg/.claude/agents/plan-reviewer.md`, `pkg/.claude/skills/guest-seat/SKILL.md`
 **Type:** Flowchart
 **Format:** Mermaid
 
@@ -64,10 +64,11 @@ A plan edited after a PASS goes back to the reviewer before the gate; that edge 
 | Planner accepts everything without checking | 4 | Not allowed: every acceptance names the plan change, every rejection its evidence | Findings are advice the planner arbitrates |
 | Still FAIL after round 3 | 6 | Reviewing stops; findings go to the user. A FAIL is never recorded as a pass | Round cap |
 | Plan edited after a PASS | 7 | The verdict is stale; the reviewer is dispatched again before the gate | A PASS covers the plan as reviewed |
+| The user asks for Codex or Gemini to review the plan | 2 | One read-only guest round through the `guest-seat` skill; its findings get dispositions like the reviewer agent's, labelled with the tool and model | Only on the user's ask |
 | No reviewer was dispatched | 2 | The loop does not apply; the pass is recorded as `self-reviewed` | Self-review is not independent |
 
 ## Related Docs
 
-- [Add a second AI to your reviews](../user-guides/add-a-second-ai.md): a plan review by another model family
+- [Add a second AI to your reviews](../user-guides/add-a-second-ai.md): setting up a guest plan review
 - [Council deliberation](./council-deliberation.md)
 - [Idea to epics](./idea-to-epics.md): what comes before `/sk:plan`
