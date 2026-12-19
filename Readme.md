@@ -438,7 +438,11 @@ sk/                              ← SK source repository
 
 ![Plan review loop](https://raw.githubusercontent.com/moniav/sk/main/assets/plan-review-loop.png)
 
-**A second AI, if you have one** — SK runs on Claude Code alone, and needs no other plugin. If the `codex` or `agy` (Gemini) CLI is installed and signed in, `/sk:council` offers a guest seat from that model family and `/sk:plan` runs a guest plan review when you ask for one. The guest is read-only: SK starts it with the tool's own switches for no writes, no connectors and no hooks. See [Add a second AI to your reviews](docs/user-guides/add-a-second-ai.md).
+**A second AI, if you have one** — SK runs on Claude Code alone, and needs no other plugin. If the `codex` or `agy` (Gemini) CLI is installed and signed in, `/sk:council` offers a guest seat from that model family, `/sk:plan` runs a guest plan review when you ask for one, and `/sk:finish codex` has the guest review the change in rounds, re-checking Claude's fixes, before anything is committed. The guest is read-only: SK starts it with the tool's own switches for no writes, no connectors and no hooks. See [Add a second AI to your reviews](docs/user-guides/add-a-second-ai.md).
+
+**From passing tests to a ready PR** — `/sk:finish` reviews, commits and opens the PR; `/sk:babysit` then stays with it. A read-only watcher (`pr-wait.mjs`) wakes it once per real event: a failed check, a review or thread reply, a review bot finishing, the base moving onto the PR's files. Each finding is checked against the code, then fixed or answered with evidence; a flake gets one re-run; a rebase waits for your yes before it force-pushes. It stops at "ready for you to merge" unless you say `merge`, and asks you whenever a person comments or the fixes start growing the PR. `/sk:implement ... ship babysit` runs the whole path.
+
+![From passing tests to a ready PR](https://raw.githubusercontent.com/moniav/sk/main/assets/ship-to-ready.png)
 
 **Behavioral guardrails** — LLMs over-engineer, make hidden assumptions, and drift from scope. Five principles (surface assumptions, do exactly what's asked, keep it simple, verify with evidence, track deliberate shortcuts via `sk-debt` markers) are embedded in every lifecycle command to counteract this. See `docs/conventions/coding-behavior.md`.
 
