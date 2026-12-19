@@ -1,6 +1,6 @@
 ---
 description: Finish feature work — review, commit, push, PR, update task board
-argument-hint: "[TASK-N (optional — defaults to .current)]"
+argument-hint: "[TASK-N (optional, defaults to .current)] [codex | gemini: outside review loop]"
 disable-model-invocation: true
 ---
 
@@ -52,7 +52,11 @@ Apply the analysis in `${CLAUDE_PLUGIN_ROOT}/.claude/commands/sk/code-review.md`
 **If only Warnings/Suggestions:** Note them, proceed (user can decide to fix or defer).
 **If APPROVE:** Continue.
 
+While fixing findings, compare `git diff --shortstat {base}` with its size before the review: if the fixes have grown the change meaningfully, stop and ask the user before going on.
+
 Optionally save review: ask **"Save review report to `docs/reviews/code/`?"**
+
+**Outside review (optional).** Only if the user asked for another AI or model family to review the change (Codex, Gemini; in the arguments or the conversation): follow `${CLAUDE_PLUGIN_ROOT}/.claude/skills/guest-seat/SKILL.md`, the runner is `node "${CLAUDE_PLUGIN_ROOT}/guest.mjs"`, and run the loop in `${CLAUDE_PLUGIN_ROOT}/.claude/skills/guest-seat/references/review-loop.md` after your own review is settled. Commit nothing until the loop ends. An open blocker or `should` at the end goes to the user before Step 4, and the result goes in the PR's Notes.
 
 ## Step 4: Commit and Ship
 
