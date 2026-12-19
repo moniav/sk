@@ -16,7 +16,7 @@ Claude starts only six of these by itself: `/sk:debug`, `/sk:resume`, `/sk:task-
 | `/sk:kickoff` | Engineering foundation for a new project: stack research, conventions, build commands, repo scaffold | After `/sk:prd` on a greenfield project |
 | `/sk:brainstorm` | Explore a problem from many angles, leave with one direction and a brief | Not sure yet what to build |
 | `/sk:prd` | Grill an idea into a detailed PRD (problem, flows, architecture), then cut epics | A new product or a feature big enough for several epics |
-| `/sk:implement` | Full lifecycle: Plan > Dev > Test | Build a feature end-to-end |
+| `/sk:implement` | Full lifecycle: Plan > Dev > Test, optionally `ship` and `babysit` | Build a feature end-to-end |
 | `/sk:new-task` | Create a new task file | Starting planned work (M complexity) |
 | `/sk:new-epic` | Create an epic by hand | L work without a PRD; otherwise `/sk:prd` writes the epics |
 | `/sk:plan` | Complete PLAN phase | Break down and prepare a task |
@@ -25,6 +25,7 @@ Claude starts only six of these by itself: `/sk:debug`, `/sk:resume`, `/sk:task-
 | `/sk:finish` | Review + commit + push + PR + task update | After work is done, ready to ship |
 | `/sk:review` | Parallel multi-dimension review: security, perf, quality subagents | Before shipping a branch or feature |
 | `/sk:pr` | Create a pull request from the current branch | Branch committed, just want the PR |
+| `/sk:babysit` | Watch an open PR through CI and review, fix real findings, stop when ready | A PR is open and should reach green without you watching |
 | `/sk:release` | Version bump + changelog + tag + GitHub release | Cutting a release |
 | `/sk:orchestrate` | Parallel agent team for task/epic | 3+ independent subtasks, want speed |
 | `/sk:council` | Multi-persona advisory council | Architecture decisions, strategy, trade-offs |
@@ -110,6 +111,7 @@ Claude starts only six of these by itself: `/sk:debug`, `/sk:resume`, `/sk:task-
 | /sk:perf-review | tech-stack.md populated |
 | /sk:plan | project-context.md, tech-stack.md populated |
 | /sk:pr | Git repo with remote, `gh` CLI authenticated |
+| /sk:babysit | An open PR, `gh` CLI authenticated, Node.js 18+ |
 | /sk:release | Clean tree on default branch, tests pass |
 | /sk:review | A diff or path in scope (branch diff by default) |
 | /sk:routines | delegation-policy.md reviewed (routines run report-only without it) |
@@ -133,7 +135,7 @@ Getting Started
 └── Brownfield: /sk:init-docs → docs, flow inventory, glossary → /sk:prd (feature) → epics
 
 Lifecycle
-├── /sk:implement → full Plan > Dev > Test
+├── /sk:implement → full Plan > Dev > Test (+ ship, babysit)
 ├── /sk:plan → PLAN phase only
 ├── /sk:dev → DEV phase
 ├── /sk:test → TEST phase
@@ -160,6 +162,7 @@ Quality Gates
 Git & Release
 ├── /sk:commit → conventional commit
 ├── /sk:pr → pull request from the current branch
+├── /sk:babysit → watch an open PR to ready
 ├── /sk:changelog → generate changelog
 ├── /sk:release → version bump, changelog, tag, release
 └── /sk:deps → dependency audit

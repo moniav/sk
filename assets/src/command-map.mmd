@@ -5,7 +5,7 @@ flowchart TB
         CR["<b>Define work</b><br/>/sk:prd (PRD → epics)<br/>/sk:new-epic<br/>/sk:new-task"]
         LC["<b>Build</b><br/>/sk:plan, /sk:dev, /sk:test<br/>/sk:implement (all three)<br/>/sk:orchestrate (parallel)"]
         QA["<b>Review</b><br/>/sk:review (all at once)<br/>/sk:code-review<br/>/sk:security-review<br/>/sk:perf-review<br/>/sk:ui-review<br/>/sk:recap"]
-        SH["<b>Ship</b><br/>/sk:finish<br/>/sk:commit, /sk:pr<br/>/sk:changelog, /sk:release<br/>/sk:announce"]
+        SH["<b>Ship</b><br/>/sk:finish, /sk:babysit<br/>/sk:commit, /sk:pr<br/>/sk:changelog, /sk:release<br/>/sk:announce"]
         GS --> CR --> LC --> QA --> SH
     end
 

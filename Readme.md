@@ -4,7 +4,7 @@
 
 SK is a Claude Code plugin. An idea goes in; what comes out is a PRD that has been argued with, epics cut from it, a Plan > Dev > Test lifecycle with proof at every gate, and a documentation tree the agent reads before it writes a line and keeps current as the code grows. The same machine runs the rest of the company: reviews, releases, operations, marketing, an executive team, and routines that work while nobody is watching.
 
-55 slash commands, 29 skills and 9 agents, installed once per machine. Your project keeps only `docs/` and `CLAUDE.md`.
+56 slash commands, 29 skills and 9 agents, installed once per machine. Your project keeps only `docs/` and `CLAUDE.md`.
 
 ```bash
 claude plugin marketplace add moniav/sk && claude plugin install sk@shipkit
@@ -29,11 +29,12 @@ Two places, one system:
 
 ```
 Claude Code plugin cache (installed once, updated by Claude Code)
-├── commands/sk/        55 slash commands: /sk:prd, /sk:plan, /sk:dev, /sk:test, /sk:review, ...
+├── commands/sk/        56 slash commands: /sk:prd, /sk:plan, /sk:dev, /sk:test, /sk:review, ...
 ├── agents/             9 agents: implementer, six reviewers, dependency-analyzer, debugger
 ├── skills/             29 skills: TDD, verification, escalation, flow design, architecture, legal, ops, ...
 ├── cli.mjs             the script behind /sk:scaffold
-└── guest.mjs           read-only opinion from Codex or Gemini, if you have one
+├── guest.mjs           read-only opinion from Codex or Gemini, if you have one
+└── pr-wait.mjs         watches an open PR for /sk:babysit
 
 your-project/ (created by /sk:scaffold; yours to edit and commit)
 ├── CLAUDE.md                    the agent reads this first (under 100 lines)
@@ -69,7 +70,7 @@ Nothing of SK's is copied into `.claude/`, so a plugin update never touches your
 
 ```
 new product:    /sk:prd (product) → /sk:kickoff   ┐
-existing code:  /sk:init-docs → /sk:prd (feature) ├→ /sk:plan → /sk:dev → /sk:test → /sk:finish
+existing code:  /sk:init-docs → /sk:prd (feature) ├→ /sk:plan → /sk:dev → /sk:test → /sk:finish → /sk:babysit
 one task:       /sk:new-task                      ┘
 ```
 
@@ -272,11 +273,12 @@ Claude starts only six commands by itself: `/sk:debug`, `/sk:resume`, `/sk:task-
 
 | Command | Purpose | When to Use |
 |---------|---------|-------------|
-| `/sk:implement` | Full lifecycle: Plan > Dev > Test | Build a feature end-to-end |
+| `/sk:implement` | Full lifecycle: Plan > Dev > Test, optionally `ship` and `babysit` | Build a feature end-to-end |
 | `/sk:plan` | Complete PLAN phase | Break down and prepare a task |
 | `/sk:dev` | Execute DEV phase | Implement subtasks for a task |
 | `/sk:test` | Execute TEST phase | Verify acceptance criteria |
-| `/sk:finish` | Review + commit + push + PR + task update | After work is done, ready to ship |
+| `/sk:finish` | Review + commit + push + PR + task update; `codex`/`gemini` adds an outside review loop | After work is done, ready to ship |
+| `/sk:babysit` | Watch an open PR through CI and review, fix real findings, stop when ready | A PR is open |
 | `/sk:orchestrate` | Parallel agent team — dependency-aware | 3+ independent subtasks, want parallelism |
 
 ### Decision Making
@@ -387,11 +389,12 @@ sk/                              ← SK source repository
 ├── pkg/                         ← The plugin root: everything that ships
 │   ├── cli.mjs                  ← The script behind /sk:scaffold: init, update (docs), migrate
 │   ├── guest.mjs                ← Read-only opinion from Codex or Gemini (guest-seat skill)
+│   ├── pr-wait.mjs              ← Read-only PR watcher (/sk:babysit)
 │   ├── .claude-plugin/          ← plugin.json
 │   ├── CLAUDE.md                ← Template CLAUDE.md installed into projects
 │   ├── docs/                    ← Template documentation tree
 │   └── .claude/                 ← Commands, agents, skills
-│       ├── commands/sk/         ← 55 slash commands
+│       ├── commands/sk/         ← 56 slash commands
 │       ├── agents/              ← 9 agents: implementer, six reviewers, dependency-analyzer, debugger
 │       └── skills/              ← 29 skills: 12 the model fires itself (TDD, verification, escalation, ...), the rest loaded by commands (research, interviewing, product-brief, flow-design, architecture-design, prototype, ...)
 └── docs/, dev-docs/             ← SK's own docs (dogfood instance) and planning notes, not shipped
@@ -435,7 +438,11 @@ sk/                              ← SK source repository
 
 ![Plan review loop](https://raw.githubusercontent.com/moniav/sk/main/assets/plan-review-loop.png)
 
-**A second AI, if you have one** — SK runs on Claude Code alone, and needs no other plugin. If the `codex` or `agy` (Gemini) CLI is installed and signed in, `/sk:council` offers a guest seat from that model family and `/sk:plan` runs a guest plan review when you ask for one. The guest is read-only: SK starts it with the tool's own switches for no writes, no connectors and no hooks. See [Add a second AI to your reviews](docs/user-guides/add-a-second-ai.md).
+**A second AI, if you have one** — SK runs on Claude Code alone, and needs no other plugin. If the `codex` or `agy` (Gemini) CLI is installed and signed in, `/sk:council` offers a guest seat from that model family, `/sk:plan` runs a guest plan review when you ask for one, and `/sk:finish codex` has the guest review the change in rounds, re-checking Claude's fixes, before anything is committed. The guest is read-only: SK starts it with the tool's own switches for no writes, no connectors and no hooks. See [Add a second AI to your reviews](docs/user-guides/add-a-second-ai.md).
+
+**From passing tests to a ready PR** — `/sk:finish` reviews, commits and opens the PR; `/sk:babysit` then stays with it. A read-only watcher (`pr-wait.mjs`) wakes it once per real event: a failed check, a review or thread reply, a review bot finishing, the base moving onto the PR's files. Each finding is checked against the code, then fixed or answered with evidence; a flake gets one re-run; a rebase waits for your yes before it force-pushes. It stops at "ready for you to merge" unless you say `merge`, and asks you whenever a person comments or the fixes start growing the PR. `/sk:implement ... ship babysit` runs the whole path.
+
+![From passing tests to a ready PR](https://raw.githubusercontent.com/moniav/sk/main/assets/ship-to-ready.png)
 
 **Behavioral guardrails** — LLMs over-engineer, make hidden assumptions, and drift from scope. Five principles (surface assumptions, do exactly what's asked, keep it simple, verify with evidence, track deliberate shortcuts via `sk-debt` markers) are embedded in every lifecycle command to counteract this. See `docs/conventions/coding-behavior.md`.
 
@@ -510,6 +517,7 @@ SK stands on other people's work. Each borrowed piece carries a credit line in i
 | [Graphify-Labs/graphify](https://github.com/Graphify-Labs/graphify) | Apache-2.0, ideas only | the secret-file skip list; the chunked scan for large repositories |
 | [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) | Apache-2.0, ideas only | the chunked scan for large repositories |
 | Higgsfield's SaaS landing page guide | not stated | the landing page reference and audit in `/sk:copywrite` |
+| [t3dotgg/tstack](https://github.com/t3dotgg/tstack) | MIT | the guest review loop in `/sk:finish` (`sol-loop`); `/sk:babysit` and `pr-wait.mjs` (`babysit-pr`, `pr-wait`, `full-stop`) |
 | [benjitaylor/skills](https://github.com/benjitaylor/skills) (`stageshow`) | MIT | product visuals in the landing page reference, the interface detail and motion rows in `/sk:ui-review`, the reference comparison in `prototype` |
 
 SK itself is MIT licensed (see [LICENSE](./LICENSE)).

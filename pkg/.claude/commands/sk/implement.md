@@ -1,6 +1,6 @@
 ---
-description: Implement a feature end-to-end — Plan > Dev > Test in one flow
-argument-hint: "[feature description]"
+description: Implement a feature end-to-end: Plan > Dev > Test in one flow, then optionally ship it and see the PR through
+argument-hint: "[feature description] [ship | ship codex|gemini] [babysit] [merge]"
 disable-model-invocation: true
 ---
 
@@ -13,7 +13,7 @@ If they already answer a question this command would ask, use them and skip that
 
 Copy the steps below into your todo list before starting. A step you decide not to do stays on the list as "skip: <reason>".
 
-**Use this when:** You want to go from idea to done without stopping between phases.
+**Use this when:** You want to go from idea to done without stopping between phases. Add `ship` to commit and open the PR at the end, `ship codex` (or `gemini`) to have another model family review it first, `babysit` to see the PR through CI and review, and `merge` to merge it once ready.
 **Use separate `/sk:plan`, `/sk:dev`, `/sk:test` when:** You want to review between phases.
 
 ## Step 1: Read Context
@@ -130,7 +130,18 @@ Go through AC-1, AC-2, etc. one by one:
 
 State the count (`TEST gate: N/5`). Do not go to Step 6 with a box unchecked: fix it in DEV and re-verify.
 
-## Step 6: Close Out
+## Step 6: Ship (optional)
+
+Skip this step when the user wants to review the result before anything is committed, or when this isn't a git repository. If the arguments do not already say, ask once: **"Tests pass. Ship it now? Options: stop here (I'll review first) / commit and open the PR (`ship`) / also see the PR through CI and review (`babysit`)."** Mention `codex` or `gemini` only if the user brought up another model.
+
+- **`ship`:** follow `${CLAUDE_PLUGIN_ROOT}/.claude/commands/sk/finish.md` from its Step 3 (read the file; it cannot be invoked as a command from here). The TEST gate above stands in for its readiness check. With `codex` or `gemini`, run its outside review loop. Its Step 5 updates the task board, epic and PRD, so Step 7 below skips the board items.
+- **`babysit`** (implies `ship`): once the PR is open, follow `${CLAUDE_PLUGIN_ROOT}/.claude/commands/sk/babysit.md` for it, with `merge` and any `--wait-for` from the arguments. It stops at ready unless the arguments say `merge`.
+
+Do not commit, push or open a PR unless this step runs.
+
+## Step 7: Close Out
+
+If Step 6 shipped the work, `/sk:finish` already closed the task: do item 5 only.
 
 1. Delete `docs/tasks/.current` (work is complete)
 2. Update frontmatter: `phase: done`, `status: done`
@@ -145,12 +156,13 @@ State the count (`TEST gate: N/5`). Do not go to Step 6 with a box unchecked: fi
 - [ ] docs/decisions/ updated (if significant tech decision made)
 ```
 
-## Step 7: Summary
+## Step 8: Summary
 
 Present to user:
 - [DONE] What was built (acceptance criteria met)
 - Files: created/modified
 - Docs: updated
+- Shipped: commit, PR URL and its state (ready, merged, blocked), or "not shipped"
 - [WARN] Any notes or follow-up items
 
-**Reply:** each acceptance criterion with its verification result, the test command and its output, files created and modified, docs updated, and any follow-up items or steps skipped (with reasons).
+**Reply:** each acceptance criterion with its verification result, the test command and its output, files created and modified, docs updated, the commit and PR with its state if Step 6 ran, and any follow-up items or steps skipped (with reasons).

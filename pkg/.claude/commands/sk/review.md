@@ -122,3 +122,4 @@ End with the quantified footer: `Review: {N} files · S security · P perf · Q 
 - Findings to fix now → offer to fix them (each fix as its own commit)
 - **Save report?** → `docs/reviews/{date}-review-{branch}.md` (ask first)
 - Clean verdict → suggest `/sk:finish` to ship
+- Wants another model family (Codex, Gemini) to review and re-check fixes in rounds → suggest `/sk:finish codex` or `/sk:finish gemini`, which runs the guest review loop before committing
