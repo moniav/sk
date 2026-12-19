@@ -70,7 +70,7 @@ Nothing of SK's is copied into `.claude/`, so a plugin update never touches your
 
 ```
 new product:    /sk:prd (product) → /sk:kickoff   ┐
-existing code:  /sk:init-docs → /sk:prd (feature) ├→ /sk:plan → /sk:dev → /sk:test → /sk:finish
+existing code:  /sk:init-docs → /sk:prd (feature) ├→ /sk:plan → /sk:dev → /sk:test → /sk:finish → /sk:babysit
 one task:       /sk:new-task                      ┘
 ```
 
@@ -273,11 +273,12 @@ Claude starts only six commands by itself: `/sk:debug`, `/sk:resume`, `/sk:task-
 
 | Command | Purpose | When to Use |
 |---------|---------|-------------|
-| `/sk:implement` | Full lifecycle: Plan > Dev > Test | Build a feature end-to-end |
+| `/sk:implement` | Full lifecycle: Plan > Dev > Test, optionally `ship` and `babysit` | Build a feature end-to-end |
 | `/sk:plan` | Complete PLAN phase | Break down and prepare a task |
 | `/sk:dev` | Execute DEV phase | Implement subtasks for a task |
 | `/sk:test` | Execute TEST phase | Verify acceptance criteria |
-| `/sk:finish` | Review + commit + push + PR + task update | After work is done, ready to ship |
+| `/sk:finish` | Review + commit + push + PR + task update; `codex`/`gemini` adds an outside review loop | After work is done, ready to ship |
+| `/sk:babysit` | Watch an open PR through CI and review, fix real findings, stop when ready | A PR is open |
 | `/sk:orchestrate` | Parallel agent team — dependency-aware | 3+ independent subtasks, want parallelism |
 
 ### Decision Making
@@ -512,6 +513,7 @@ SK stands on other people's work. Each borrowed piece carries a credit line in i
 | [Graphify-Labs/graphify](https://github.com/Graphify-Labs/graphify) | Apache-2.0, ideas only | the secret-file skip list; the chunked scan for large repositories |
 | [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) | Apache-2.0, ideas only | the chunked scan for large repositories |
 | Higgsfield's SaaS landing page guide | not stated | the landing page reference and audit in `/sk:copywrite` |
+| [t3dotgg/tstack](https://github.com/t3dotgg/tstack) | MIT | the guest review loop in `/sk:finish` (`sol-loop`); `/sk:babysit` and `pr-wait.mjs` (`babysit-pr`, `pr-wait`, `full-stop`) |
 | [benjitaylor/skills](https://github.com/benjitaylor/skills) (`stageshow`) | MIT | product visuals in the landing page reference, the interface detail and motion rows in `/sk:ui-review`, the reference comparison in `prototype` |
 
 SK itself is MIT licensed (see [LICENSE](./LICENSE)).

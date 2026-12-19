@@ -18,7 +18,7 @@ Most work is XS/S complexity — just describe what you want and go. No task fil
 |------|------|
 | A product, or a feature with new flows or architecture | `/sk:prd` writes the PRD (`docs/prd/`) and the epics; greenfield, then `/sk:kickoff` for the stack |
 | A feature of several tasks, no PRD needed | `/sk:new-epic`, then a task per piece |
-| One deliverable (M) | `/sk:new-task` → `/sk:plan` → `/sk:dev` → `/sk:test` → `/sk:finish` |
+| One deliverable (M) | `/sk:new-task` → `/sk:plan` → `/sk:dev` → `/sk:test` → `/sk:finish` → `/sk:babysit` (PR to ready) |
 | Direction still open | `/sk:brainstorm` first; it ends with a brief |
 
 SOP: `docs/sop/creating-a-task.md`. Worked example: `docs/tasks/examples/TASK-user-registration-api.md`.

@@ -20,8 +20,8 @@ Before the map, check three things with Glob and Read: whether `docs/README.md` 
 
 ```
 new product:    /sk:prd (product) -> /sk:kickoff   ┐
-existing code:  /sk:init-docs -> /sk:prd (feature) ├-> /sk:plan -> /sk:dev -> /sk:test -> /sk:finish
-one task:       /sk:new-task                       ┘   break down   build      verify     review, commit, PR
+existing code:  /sk:init-docs -> /sk:prd (feature) ├-> /sk:plan -> /sk:dev -> /sk:test -> /sk:finish -> /sk:babysit
+one task:       /sk:new-task                       ┘   break down   build      verify     review, commit, PR   CI and review to ready
 ```
 
 - **Not sure what to build:** `/sk:brainstorm` first; it ends with one direction and a brief that `/sk:prd` reads.
@@ -29,7 +29,8 @@ one task:       /sk:new-task                       ┘   break down   build     
 - **`/sk:kickoff`** turns the PRD's stack into the engineering foundation (research, conventions, build commands, repo scaffold).
 
 - **Small change (XS or S):** skip the flow. Describe the change, then `/sk:commit`.
-- **One sitting, start to end:** `/sk:implement` runs plan, dev and test in one go.
+- **One sitting, start to end:** `/sk:implement` runs plan, dev and test in one go; add `ship` to commit and open the PR, `babysit` to see it through CI and review.
+- **Risky change:** `/sk:finish codex` (or `gemini`) has another model family review it in rounds before the commit.
 - **Large feature without a PRD:** `/sk:new-epic` by hand, then a task per piece.
 - **Many independent subtasks:** `/sk:orchestrate` runs them as a parallel agent team.
 

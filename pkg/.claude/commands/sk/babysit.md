@@ -24,7 +24,7 @@ If they already answer a question this command would ask, use them and skip that
 
 1. The PR: from the arguments, else this branch's PR (`gh pr view --json number,url,headRefName,baseRefName`). No PR: suggest the user run `/sk:pr` and stop.
 2. Check out its branch if it is not the current one. Uncommitted changes that are not yours: stop and ask.
-3. Read the task file if `docs/tasks/.current` names one, and the PR description, so fixes stay inside the PR's goal.
+3. Read the PR description and the task file it belongs to, so fixes stay inside the PR's goal: the one `docs/tasks/.current` names, else the `docs/tasks/TASK-*.md` whose Progress Log names this PR (`/sk:finish` closes the task when the PR opens, and the task stays done).
 4. Review bots: if the repository runs one whose verdict the team waits for (it posts reviews or a check on every PR), pass it with `--wait-for <name>`, part of its login or check name such as `coderabbit`. The arguments may name it.
 
 The watcher is `node "${CLAUDE_PLUGIN_ROOT}/pr-wait.mjs"` (written `WATCH` below). It only reads from GitHub and needs an authenticated `gh`. Run `WATCH --help` once if unsure of a switch.
@@ -88,6 +88,6 @@ The watcher's `ready on <sha>` line (exit 0) means: the gating checks are green 
 
 ## Step 6: Report
 
-If a task file is active, add a Progress Log line with the PR state.
+If Step 1 found a task file, add a Progress Log line with the PR state (`| YYYY-MM-DD | PR | #N ready / merged / blocked: <what> |`), and leave its status as it is.
 
 **Reply:** the PR link and head SHA; its state (ready, merged, waiting on a person, or blocked, and on what); what failed and how each was fixed or why it was a flake; findings fixed, disputed and declined; replies posted; whether the branch was rebased and force-pushed; the PR's size before and after; and anything not verified.

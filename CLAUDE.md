@@ -11,7 +11,7 @@ SK is a documentation and lifecycle system for Claude Code, shipped as a Claude 
 - Doc templates and conventions (`pkg/docs/`) — the structured documentation system
 - Template `CLAUDE.md` (`pkg/CLAUDE.md`) — bootstrap instructions for target projects
 
-The idea-to-shipped flow the commands implement, one owner per step: `/sk:brainstorm` (direction) → `/sk:prd` (PRD and epics) → `/sk:kickoff` greenfield or `/sk:init-docs` brownfield (foundation) → `/sk:plan` → `/sk:dev` → `/sk:test` → `/sk:finish`.
+The idea-to-shipped flow the commands implement, one owner per step: `/sk:brainstorm` (direction) → `/sk:prd` (PRD and epics) → `/sk:kickoff` greenfield or `/sk:init-docs` brownfield (foundation) → `/sk:plan` → `/sk:dev` → `/sk:test` → `/sk:finish` → `/sk:babysit` (PR to ready).
 
 ## Repository Structure
 
@@ -61,7 +61,7 @@ SK itself follows the Quick Path for most changes (XS/S complexity):
 4. For a change to a description, a trigger or a prompt's length: `npm run evals` before and after (`dev-docs/guides/skill-evals.md`; it costs money)
 5. Add a line under `## Unreleased` in `CHANGELOG.md`; commit with conventional format
 
-For M+ changes, use the SK commands themselves (dogfooding).
+For M+ changes, use the SK commands themselves (dogfooding): `/sk:finish codex` when Codex is installed, so the guest review loop gets real use, then `/sk:babysit` on the PR.
 
 ## What `npm test` enforces
 

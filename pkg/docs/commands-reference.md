@@ -16,7 +16,7 @@ Claude starts only six of these by itself: `/sk:debug`, `/sk:resume`, `/sk:task-
 | `/sk:kickoff` | Engineering foundation for a new project: stack research, conventions, build commands, repo scaffold | After `/sk:prd` on a greenfield project |
 | `/sk:brainstorm` | Explore a problem from many angles, leave with one direction and a brief | Not sure yet what to build |
 | `/sk:prd` | Grill an idea into a detailed PRD (problem, flows, architecture), then cut epics | A new product or a feature big enough for several epics |
-| `/sk:implement` | Full lifecycle: Plan > Dev > Test | Build a feature end-to-end |
+| `/sk:implement` | Full lifecycle: Plan > Dev > Test, optionally `ship` and `babysit` | Build a feature end-to-end |
 | `/sk:new-task` | Create a new task file | Starting planned work (M complexity) |
 | `/sk:new-epic` | Create an epic by hand | L work without a PRD; otherwise `/sk:prd` writes the epics |
 | `/sk:plan` | Complete PLAN phase | Break down and prepare a task |
@@ -135,7 +135,7 @@ Getting Started
 └── Brownfield: /sk:init-docs → docs, flow inventory, glossary → /sk:prd (feature) → epics
 
 Lifecycle
-├── /sk:implement → full Plan > Dev > Test
+├── /sk:implement → full Plan > Dev > Test (+ ship, babysit)
 ├── /sk:plan → PLAN phase only
 ├── /sk:dev → DEV phase
 ├── /sk:test → TEST phase
