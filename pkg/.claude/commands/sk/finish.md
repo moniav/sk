@@ -117,5 +117,6 @@ Present to user:
 - Delivery: {coverage gate and contract merge results, when an epic or PRD closed}
 - Review: {verdict summary}
 - Follow-up: {deferred warnings/suggestions, if any}
+- Next: when a PR was opened, suggest the user run `/sk:babysit` to see it through CI and review
 
 **Reply:** the commit hash and message, the branch and whether it was pushed, the PR URL if one was created, the task board change, the review verdict, and anything left undone.

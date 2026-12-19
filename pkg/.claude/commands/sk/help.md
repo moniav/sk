@@ -52,6 +52,7 @@ one task:       /sk:new-task                       ┘   break down   build     
 | Review one dimension | `/sk:code-review`, `/sk:security-review`, `/sk:perf-review`, `/sk:ui-review` |
 | Explain a change to a reviewer | `/sk:recap` |
 | Commit, or open a pull request | `/sk:commit`, `/sk:pr` |
+| See an open PR through CI and review | `/sk:babysit` |
 | Cut a release and announce it | `/sk:changelog`, `/sk:release`, `/sk:announce` |
 | Restructure code without changing behaviour | `/sk:refactor` |
 | Upgrade a dependency or run a migration | `/sk:migrate` |

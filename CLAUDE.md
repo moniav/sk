@@ -5,7 +5,7 @@
 ## What is SK
 
 SK is a documentation and lifecycle system for Claude Code, shipped as a Claude Code plugin (ADR-003: the plugin is the only channel). Commands, agents and skills load from the plugin cache; a project holds only `docs/` and `CLAUDE.md`. The plugin provides:
-- Slash commands (`.claude/commands/sk/`) — 55 lifecycle commands; the map is `pkg/.claude/commands/sk/help.md`
+- Slash commands (`.claude/commands/sk/`) — 56 lifecycle commands; the map is `pkg/.claude/commands/sk/help.md`
 - Agents (`.claude/agents/`) — 9 reviewers and workers, dispatched by type
 - Skills (`.claude/skills/`) — 29 skills: rules the model applies on its own, and procedures that commands load
 - Doc templates and conventions (`pkg/docs/`) — the structured documentation system
@@ -27,6 +27,7 @@ sk/
 │   ├── .claude-plugin/    ← plugin.json (version must equal package.json)
 │   ├── cli.mjs            ← The script behind /sk:scaffold: init, update (docs), migrate
 │   ├── guest.mjs          ← Read-only opinion from Codex or Gemini; run by the guest-seat skill
+│   ├── pr-wait.mjs        ← Read-only PR watcher, one line per event; run by /sk:babysit
 │   ├── CLAUDE.md          ← Template CLAUDE.md for target projects (100-line budget)
 │   ├── docs/              ← Template documentation tree (blank templates, index stubs)
 │   └── .claude/           ← commands/sk/, agents/, skills/
@@ -75,6 +76,7 @@ Fix the cause, not the check.
 - **Silent failures.** Frontmatter keys come from an allowlist per file type (Claude Code ignores unknown keys, and plugin agents ignore `hooks`, `mcpServers`, `permissionMode`, `initialPrompt`); an agent's `skills:` exist and are not gated; every `${CLAUDE_PLUGIN_ROOT}/…`, `../x/…` and `references/…` path resolves; no `$1`-`$9` inside a code block; a command or skill stays under 18 KB. Overlapping model-invocable descriptions are a warning. `scripts/check-selftest.mjs` breaks each rule in a copy and expects its error.
 - **Session hook.** `pkg/hooks/hooks.json` holds one `SessionStart` handler in exec form; `session-start.mjs`, run from a bare copy, prints nothing without an active task or with `SK_SESSION_BRIEF=off`, prints one `additionalContext` object of at most 1,500 characters that opens "For reference only" otherwise, never writes stderr, always exits 0, and gives identical bytes on two runs.
 - **Guest runner.** `pkg/guest.mjs`, run from a bare copy against fake tools: it has no write mode, starts Codex with `-s read-only` and the user's config, rules, plugins and hooks off, starts Antigravity with deny rules for file writes, commands and MCP, marks the child with `SK_GUEST` and refuses to run inside one, refuses a project with its own `.codex/config.toml`, and never reports a failed or empty round as an answer. It imports only `fs`, `os`, `path` and `child_process`. No test calls a real model, so a change to its switches is also tried by hand against the real `codex` and `agy`.
+- **PR watcher.** `pkg/pr-wait.mjs`, run from a bare copy against a fake `gh`: it calls only `gh api` reads (no mutation, `-X`, `--method`, `--input` or `--admin`), records a baseline on its first run and reports each event once, leaves out the author's and the user's own comments and CI bots', exits 0 ready, 1 blocked or failed, 2 bad input or a second watcher, 3 still waiting (`--once`), and imports only `fs`, `os`, `path` and `child_process`. No test calls GitHub, so a change to its API calls is also tried by hand on a real PR.
 - **Preloaded state.** No command ships `` !`cmd` `` today: in a sandbox where Claude Code cannot write its temp file, any injection aborts the whole command (seen in `claude plugin eval`). Should one be added, it must be a read-only `git`, `ls` or `cat docs/tasks/.current` call ending in `|| true`, with no `(` group and no pipe, and a matching `allowed-tools` entry. A failing injection aborts the whole command: an ungranted one in a headless run, a piped one under a sandbox.
 - **Frontmatter.** Skill names are lowercase and match their directory; descriptions are under 1024 characters; a skill body is under 500 lines; a reference file over 100 lines opens with a contents list.
 - **Agents.** Each names its model by alias; `debugger`, `architecture-reviewer` and `plan-reviewer` inherit, so they are never weaker than the session.
@@ -90,7 +92,7 @@ Shipped files live in the plugin cache, so they never name a path directly:
 
 ## Constraints
 
-- `pkg/cli.mjs` and `pkg/guest.mjs` must work with Node.js >= 18, no dependencies, and run from a bare copy of `pkg/` (the plugin cache has no `package.json` and no parent folder)
+- `pkg/cli.mjs`, `pkg/guest.mjs` and `pkg/pr-wait.mjs` must work with Node.js >= 18, no dependencies, and run from a bare copy of `pkg/` (the plugin cache has no `package.json` and no parent folder)
 - Commands must be language/framework agnostic — never assume Node.js, Python, etc.
 - Templates must use placeholder comments, not hardcoded values
 - Skills and agents must be self-contained (no cross-references that break if files are missing)

@@ -4,7 +4,7 @@
 
 SK is a Claude Code plugin. An idea goes in; what comes out is a PRD that has been argued with, epics cut from it, a Plan > Dev > Test lifecycle with proof at every gate, and a documentation tree the agent reads before it writes a line and keeps current as the code grows. The same machine runs the rest of the company: reviews, releases, operations, marketing, an executive team, and routines that work while nobody is watching.
 
-55 slash commands, 29 skills and 9 agents, installed once per machine. Your project keeps only `docs/` and `CLAUDE.md`.
+56 slash commands, 29 skills and 9 agents, installed once per machine. Your project keeps only `docs/` and `CLAUDE.md`.
 
 ```bash
 claude plugin marketplace add moniav/sk && claude plugin install sk@shipkit
@@ -29,11 +29,12 @@ Two places, one system:
 
 ```
 Claude Code plugin cache (installed once, updated by Claude Code)
-├── commands/sk/        55 slash commands: /sk:prd, /sk:plan, /sk:dev, /sk:test, /sk:review, ...
+├── commands/sk/        56 slash commands: /sk:prd, /sk:plan, /sk:dev, /sk:test, /sk:review, ...
 ├── agents/             9 agents: implementer, six reviewers, dependency-analyzer, debugger
 ├── skills/             29 skills: TDD, verification, escalation, flow design, architecture, legal, ops, ...
 ├── cli.mjs             the script behind /sk:scaffold
-└── guest.mjs           read-only opinion from Codex or Gemini, if you have one
+├── guest.mjs           read-only opinion from Codex or Gemini, if you have one
+└── pr-wait.mjs         watches an open PR for /sk:babysit
 
 your-project/ (created by /sk:scaffold; yours to edit and commit)
 ├── CLAUDE.md                    the agent reads this first (under 100 lines)
@@ -387,11 +388,12 @@ sk/                              ← SK source repository
 ├── pkg/                         ← The plugin root: everything that ships
 │   ├── cli.mjs                  ← The script behind /sk:scaffold: init, update (docs), migrate
 │   ├── guest.mjs                ← Read-only opinion from Codex or Gemini (guest-seat skill)
+│   ├── pr-wait.mjs              ← Read-only PR watcher (/sk:babysit)
 │   ├── .claude-plugin/          ← plugin.json
 │   ├── CLAUDE.md                ← Template CLAUDE.md installed into projects
 │   ├── docs/                    ← Template documentation tree
 │   └── .claude/                 ← Commands, agents, skills
-│       ├── commands/sk/         ← 55 slash commands
+│       ├── commands/sk/         ← 56 slash commands
 │       ├── agents/              ← 9 agents: implementer, six reviewers, dependency-analyzer, debugger
 │       └── skills/              ← 29 skills: 12 the model fires itself (TDD, verification, escalation, ...), the rest loaded by commands (research, interviewing, product-brief, flow-design, architecture-design, prototype, ...)
 └── docs/, dev-docs/             ← SK's own docs (dogfood instance) and planning notes, not shipped

@@ -626,6 +626,115 @@ console.log(JSON.stringify({ event: "result", result: { status: process.env.FAKE
   }
 }
 
+// --- 6d. PR watcher (pkg/pr-wait.mjs) ---
+// It runs unattended under a monitor, so its contract is checked on every run: it only reads
+// from GitHub, reports what is new and nothing twice, keeps the author's own comments and CI
+// bots out, exits with the documented code for each state, and refuses a second watcher. `gh`
+// is a fake (a Node script serving the PR from a JSON file), so GitHub is never called.
+
+{
+  const script = join(PKG, "pr-wait.mjs");
+  if (!existsSync(script)) err("pr-wait", "pkg/pr-wait.mjs is missing");
+  else {
+    const src = read(script);
+    if (/\bmutation\b|"-X"|"--method"|"--input"|"--admin"/.test(src)) err("pr-wait", "pkg/pr-wait.mjs contains a write call (a GraphQL mutation, -X, --method, --input or --admin): the watcher only reads");
+    if (/^import .* from ["'](?!fs|os|path|child_process)[^"']+["']/m.test(src)) err("pr-wait", "pkg/pr-wait.mjs imports something other than fs, os, path and child_process");
+    const dir = mkdtempSync(join(tmpdir(), "sk-pr-wait-check-"));
+    try {
+      cpSync(script, join(dir, "pr-wait.mjs")); // a bare copy, as in the plugin cache
+      const fixture = join(dir, "pr.json");
+      const log = join(dir, "gh-log.jsonl");
+      writeFileSync(join(dir, "fake-gh.mjs"), `import { appendFileSync, readFileSync } from "fs";
+const a = process.argv.slice(2);
+appendFileSync(process.env.FAKE_GH_LOG, JSON.stringify(a) + "\\n");
+const s = JSON.parse(readFileSync(process.env.FAKE_GH_STATE, "utf-8"));
+const out = (v) => { process.stdout.write(JSON.stringify(v)); process.exit(0); };
+const missing = () => { process.stderr.write("gh: Not Found (HTTP 404)\\n"); process.exit(1); };
+if (a[0] !== "api") missing();
+if (a[1] === "graphql") {
+  if (s.threads === "fail") { process.stderr.write("GraphQL: Resource not accessible (HTTP 403)\\n"); process.exit(1); }
+  out({ data: { repository: { pullRequest: { reviewThreads: { nodes: s.threads.map((t) => ({ isResolved: t.resolved, comments: { nodes: [{ url: t.url }] } })) } } } } });
+}
+const [path, query = ""] = a[1].split("?");
+if (/[?&]page=([2-9]|\\d\\d)/.test("?" + query)) out(path.endsWith("/check-runs") ? { check_runs: [] } : []);
+if (path === "user") out({ login: "me" });
+if (/\\/rules\\/branches\\//.test(path)) out(s.rules);
+if (/\\/protection\\//.test(path)) missing();
+if (/\\/pulls\\/7$/.test(path)) out(s.pr);
+if (/\\/check-runs$/.test(path)) out({ check_runs: s.checkRuns });
+if (/\\/status$/.test(path)) out({ statuses: [] });
+if (/\\/issues\\/7\\/comments$/.test(path)) out(s.comments);
+if (/\\/pulls\\/7\\/reviews$/.test(path)) out(s.reviews);
+if (/\\/pulls\\/7\\/comments$/.test(path)) out([]);
+if (/\\/pulls\\/7\\/files$/.test(path)) out([]);
+if (/\\/compare\\//.test(path)) out({ behind_by: 0, files: [] });
+missing();
+`);
+      const head = "a".repeat(40);
+      const s = {
+        pr: { state: "open", merged: false, draft: false, html_url: "https://github.com/o/r/pull/7", head: { sha: head }, base: { ref: "main", sha: "b".repeat(40) }, user: { login: "author1" }, mergeable_state: "clean" },
+        rules: [{ type: "required_status_checks", parameters: { required_status_checks: [{ context: "ci" }] } }],
+        checkRuns: [{ name: "ci", status: "in_progress", conclusion: null, html_url: "https://ci/1", app: { slug: "github-actions" } }],
+        comments: [{ id: 1, user: { login: "alice", type: "User" }, body: "an old comment", html_url: "https://c/1" }],
+        reviews: [],
+        threads: [{ resolved: false, url: "https://t/1" }],
+      };
+      const env = { ...process.env, SK_PR_WAIT_GH: join(dir, "fake-gh.mjs"), FAKE_GH_STATE: fixture, FAKE_GH_LOG: log, XDG_STATE_HOME: join(dir, "state") };
+      const wait = (args) => {
+        writeFileSync(fixture, JSON.stringify(s));
+        const r = spawnSync(process.execPath, [join(dir, "pr-wait.mjs"), ...args], { cwd: dir, encoding: "utf-8", timeout: 60000, env });
+        return { status: r.status, out: r.stdout || "" };
+      };
+      const once = (...extra) => wait(["7", "--repo", "o/r", "--once", ...extra]);
+      const expect = (label, r, code, has = [], hasNot = []) => {
+        if (r.status !== code) err("pr-wait", `${label}: expected exit ${code}, got ${r.status}: ${r.out.trim()}`);
+        for (const t of has) if (!r.out.includes(t)) err("pr-wait", `${label}: output lacks "${t}": ${r.out.trim()}`);
+        for (const t of hasNot) if (r.out.includes(t)) err("pr-wait", `${label}: output has "${t}": ${r.out.trim()}`);
+      };
+
+      for (const [label, args] of [["no PR", ["--once"]], ["not a PR", ["abc", "--repo", "o/r"]], ["a bad --until", ["7", "--repo", "o/r", "--until", "soon"]], ["a write flag", ["7", "--repo", "o/r", "--merge"]]]) {
+        expect(label, wait(args), 2);
+      }
+      if (existsSync(log)) err("pr-wait", "gh was called for arguments that had to be refused");
+
+      expect("first run (baseline)", once(), 3, ["#7 status on aaaaaaa", "1 pending", "1 unresolved thread"], ["comment from alice"]);
+      s.comments.push(
+        { id: 2, user: { login: "bob", type: "User" }, body: "<!-- hidden --> please rename this", html_url: "https://c/2" },
+        { id: 3, user: { login: "author1", type: "User" }, body: "my own note", html_url: "https://c/3" },
+        { id: 4, user: { login: "github-actions[bot]", type: "Bot" }, body: "deploy preview ready", html_url: "https://c/4" },
+      );
+      expect("a new comment", once(), 3, ["comment from bob: please rename this https://c/2"], ["author1", "github-actions", "alice", "hidden"]);
+      expect("the same comment again", once(), 3, [], ["comment from bob"]);
+      s.checkRuns[0] = { ...s.checkRuns[0], status: "completed", conclusion: "success" };
+      expect("checks just finished (not yet stable)", once(), 3, ["status on"], ["ready on"]);
+      expect("green with an unresolved thread", once(), 1, ["blocked on aaaaaaa: 1 unresolved thread: https://t/1"]);
+      s.threads[0].resolved = true;
+      expect("ready", once(), 0, ["ready on aaaaaaa", "required 1/1 green"]);
+      expect("waiting for a review bot", once("--wait-for", "coderabbit"), 3, ["coderabbit pending"]);
+      s.reviews.push({ id: 9, user: { login: "coderabbitai[bot]", type: "Bot" }, state: "COMMENTED", body: "LGTM", commit_id: head, html_url: "https://r/9" });
+      expect("the review bot finished", once("--wait-for", "coderabbit"), 0, ["coderabbit finished on aaaaaaa", "ready on"]);
+      s.reviews.push({ id: 10, user: { login: "carol", type: "User" }, state: "CHANGES_REQUESTED", body: "not like this", html_url: "https://r/10" });
+      expect("changes requested", once(), 1, ["review from carol (changes requested)", "blocked on aaaaaaa: changes requested by carol"]);
+      s.reviews.pop();
+      s.threads = "fail";
+      expect("threads unreadable", once(), 0, ["ready on", "threads unknown"]);
+      s.checkRuns[0] = { ...s.checkRuns[0], conclusion: "failure" };
+      expect("a failed required check", once(), 1, ["required check failed: ci https://ci/1"]);
+      s.pr.merged = true;
+      expect("merged", once(), 0, ["merged: https://github.com/o/r/pull/7"]);
+      writeFileSync(join(dir, "state", "sk-pr-wait", "o__r__7.pid"), String(process.pid));
+      expect("a second watcher", once(), 2, ["already watches"]);
+
+      for (const line of read(log).trim().split("\n")) {
+        const argv = JSON.parse(line);
+        if (argv[0] !== "api" || argv.some((x) => /^(-X|--method|--input)$/.test(x)) || argv.some((x) => /\bmutation\b/.test(x))) err("pr-wait", `gh was called with something other than a read: ${line}`);
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+}
+
 // --- 7. Ratchets: reported so they only go down ---
 
 {

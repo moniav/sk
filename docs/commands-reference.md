@@ -25,6 +25,7 @@ Claude starts only six of these by itself: `/sk:debug`, `/sk:resume`, `/sk:task-
 | `/sk:finish` | Review + commit + push + PR + task update | After work is done, ready to ship |
 | `/sk:review` | Parallel multi-dimension review: security, perf, quality subagents | Before shipping a branch or feature |
 | `/sk:pr` | Create a pull request from the current branch | Branch committed, just want the PR |
+| `/sk:babysit` | Watch an open PR through CI and review, fix real findings, stop when ready | A PR is open and should reach green without you watching |
 | `/sk:release` | Version bump + changelog + tag + GitHub release | Cutting a release |
 | `/sk:orchestrate` | Parallel agent team for task/epic | 3+ independent subtasks, want speed |
 | `/sk:council` | Multi-persona advisory council | Architecture decisions, strategy, trade-offs |
@@ -110,6 +111,7 @@ Claude starts only six of these by itself: `/sk:debug`, `/sk:resume`, `/sk:task-
 | /sk:perf-review | tech-stack.md populated |
 | /sk:plan | project-context.md, tech-stack.md populated |
 | /sk:pr | Git repo with remote, `gh` CLI authenticated |
+| /sk:babysit | An open PR, `gh` CLI authenticated, Node.js 18+ |
 | /sk:release | Clean tree on default branch, tests pass |
 | /sk:review | A diff or path in scope (branch diff by default) |
 | /sk:routines | delegation-policy.md reviewed (routines run report-only without it) |
@@ -160,6 +162,7 @@ Quality Gates
 Git & Release
 ├── /sk:commit → conventional commit
 ├── /sk:pr → pull request from the current branch
+├── /sk:babysit → watch an open PR to ready
 ├── /sk:changelog → generate changelog
 ├── /sk:release → version bump, changelog, tag, release
 └── /sk:deps → dependency audit

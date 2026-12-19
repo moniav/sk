@@ -47,4 +47,4 @@ Write the text to the rules in `${CLAUDE_PLUGIN_ROOT}/.claude/skills/technical-w
 ## Step 4: Report
 
 Return the PR URL. If a task file is active (`docs/tasks/.current`), add the PR
-number to its Progress Log.
+number to its Progress Log. To see it through CI and review, suggest the user run `/sk:babysit`.
